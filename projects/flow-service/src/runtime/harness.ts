@@ -41,7 +41,7 @@ export async function createRuntimeHarness(options: {
   const worker = new TaskWorker({ engine, flowRunner, logger });
 
   for (const task of options.tasks ?? []) {
-    engine.createTask(task);
+    await engine.createTask(task);
   }
 
   let closed = false;

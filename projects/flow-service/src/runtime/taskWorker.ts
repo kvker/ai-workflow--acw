@@ -22,15 +22,16 @@ export class TaskWorker {
   readonly pollIntervalMs: number;
 
   async runOnce(): Promise<boolean> {
-    const task = this.claim();
+    const task = await this.claim();
     if (!task) return false;
     this.logger.event('task.claim', { taskId: task.id, title: task.title });
     await this.flowRunner.run(task.id);
+    const final = await this.engine.getTask(task.id);
     this.logger.event('task.end', {
       taskId: task.id,
-      status: task.status,
-      failedCount: task.failedCount,
-      lastError: task.lastError,
+      status: final.status,
+      failedCount: final.failedCount,
+      lastError: final.lastError,
     });
     return true;
   }
@@ -43,7 +44,8 @@ export class TaskWorker {
     return processed;
   }
 
-  private claim(): RuntimeTask | undefined {
-    return this.engine.listTasks().find((task) => task.status === 'pending');
+  private async claim(): Promise<RuntimeTask | undefined> {
+    const tasks = await this.engine.listTasks();
+    return tasks.find((task) => task.status === 'pending');
   }
 }

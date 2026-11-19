@@ -19,11 +19,11 @@ test('normal task reaches archive and can be confirmed', async () => {
     const processed = await harness.worker.runUntilIdle();
     assert.equal(processed, 1);
 
-    const task = harness.engine.getTask('task-1');
+    const task = await harness.engine.getTask('task-1');
     assert.equal(task.status, 'archive');
     assert.equal(task.failedCount, 0);
     await harness.engine.confirmArchive('task-1');
-    assert.equal(harness.engine.getTask('task-1').status, 'archived');
+    assert.equal((await harness.engine.getTask('task-1')).status, 'archived');
     assert.ok(harness.lines.some((line) => line.includes('"event":"node.result"')));
     assert.ok(harness.lines.some((line) => line.includes('"event":"task.archive"')));
   });
@@ -36,7 +36,7 @@ test('soft rejection reworks the same node and then passes', async () => {
   }, async (harness) => {
     await harness.worker.runUntilIdle();
 
-    const task = harness.engine.getTask('task-2');
+    const task = await harness.engine.getTask('task-2');
     assert.equal(task.status, 'archive');
     assert.equal(task.failedCount, 1);
     const prdOut = harness.engine.handoffs.filter((handoff) => handoff.nodeId === 'prd' && handoff.action === 'out');
@@ -54,7 +54,7 @@ test('failure limit becomes human_needed and resume clears the counter', async (
   }, async (harness) => {
     await harness.worker.runUntilIdle();
 
-    const blocked = harness.engine.getTask('task-3');
+    const blocked = await harness.engine.getTask('task-3');
     assert.equal(blocked.status, 'human_needed');
     assert.equal(blocked.failedCount, 3);
     assert.ok(harness.lines.some((line) => line.includes('"event":"human.needed"')));
@@ -63,7 +63,7 @@ test('failure limit becomes human_needed and resume clears the counter', async (
       from: 'testing/do',
       feedback: 'fix the report',
     });
-    const resumed = harness.engine.getTask('task-3');
+    const resumed = await harness.engine.getTask('task-3');
     assert.equal(resumed.status, 'pending');
     assert.equal(resumed.failedCount, 0);
     assert.equal(resumed.lastError, 'fix the report');
@@ -71,8 +71,8 @@ test('failure limit becomes human_needed and resume clears the counter', async (
     assert.equal(resumed.currentAction, 'do');
 
     await harness.worker.runUntilIdle();
-    assert.equal(harness.engine.getTask('task-3').status, 'archive');
-    assert.equal(harness.engine.getTask('task-3').failedCount, 0);
+    assert.equal((await harness.engine.getTask('task-3')).status, 'archive');
+    assert.equal((await harness.engine.getTask('task-3')).failedCount, 0);
   });
 });
 
@@ -83,7 +83,7 @@ test('hard gate rejects an empty artifact before the soft gate', async () => {
   }, async (harness) => {
     await harness.worker.runUntilIdle();
 
-    const task = harness.engine.getTask('task-4');
+    const task = await harness.engine.getTask('task-4');
     assert.equal(task.status, 'archive');
     const prdOut = harness.engine.handoffs.filter((handoff) => handoff.nodeId === 'prd' && handoff.action === 'out');
     assert.equal(prdOut.length, 2);

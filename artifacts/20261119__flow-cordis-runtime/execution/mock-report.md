@@ -1,6 +1,6 @@
 # Mock 运行报告
 
-- 运行时间：2026-11-19 16:02:45（Asia/Shanghai）/ 2026-11-19T08:02:45Z
+- 运行时间：2026-11-19 16:53:19（Asia/Shanghai）/ 2026-11-19T08:53:19Z
 - 命令：`pnpm --filter @ai-efficiency/flow-service run mock`
 - 退出码：`0`
 - 日志：`artifacts/20261119__flow-cordis-runtime/execution/mock.jsonl`（135 行 JSONL）

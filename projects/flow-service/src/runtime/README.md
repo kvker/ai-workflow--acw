@@ -38,6 +38,7 @@ mock 会依次跑三个任务，并打印 JSONL 日志：
 | `types.ts` | 任务、handoff、skill 契约 |
 | `logger.ts` | JSONL 日志 |
 | `artifacts.ts` | 内存产物与硬拦截（文件存在、Markdown 章节、JSON keys） |
+| `taskStore.ts` | 任务存储端口 + fixed-value adapter stub |
 | `gates.ts` | 软拦截：LLM 判断；可选 Intent 提效 |
 | `llm.ts` | fake LLM；函数注释说明真实接入 |
 | `intent.ts` | fake Intent；函数注释说明真实接入 |
@@ -49,6 +50,18 @@ mock 会依次跑三个任务，并打印 JSONL 日志：
 | `taskWorker.ts` | 外层领取 |
 | `harness.ts` | 组装运行时，供 mock / test 复用 |
 | `mock.ts` | mock 流程入口 |
+
+## 任务存储适配
+
+`RuntimeTaskStore` 是运行时唯一的任务存储端口；默认 `createFixedTaskStore()` 返回固定/内存任务。
+
+真实接入时实现 `get / list / save` 三个方法，对应一张任务表：
+
+- 建议表名：`tasks`；
+- 现有系统可能叫 `ops_tasks`，只是换表名，不要再造第二套任务模型；
+- 单 worker，不需要锁/租约。
+
+适配层保持异步接口，真实数据库实现可以直接替换，不需要改大环/小环/门禁。
 
 ## 日志事件
 

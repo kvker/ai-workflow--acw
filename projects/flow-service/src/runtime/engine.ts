@@ -1,6 +1,7 @@
 import type { NodeAction } from '../domain/types';
 import { RunLogger } from './logger';
 import { RUNTIME_NODES, RUNTIME_NODE_BY_ID } from './nodes';
+import { createFixedTaskStore, type RuntimeTaskStore } from './taskStore';
 import type {
   RuntimeHandoff,
   RuntimeSkillRunner,
@@ -20,27 +21,29 @@ export interface ResumeInput {
 }
 
 export class RuntimeEngine {
-  readonly tasks = new Map<string, RuntimeTask>();
   readonly handoffs: RuntimeHandoff[] = [];
 
   constructor(options: {
     skillRunner: RuntimeSkillRunner;
     logger: RunLogger;
+    store?: RuntimeTaskStore;
     maxFailedCount?: number;
     now?: () => string;
   }) {
     this.skillRunner = options.skillRunner;
     this.logger = options.logger;
+    this.store = options.store ?? createFixedTaskStore();
     this.maxFailedCount = options.maxFailedCount ?? 3;
     this.now = options.now ?? (() => new Date().toISOString());
   }
 
   private readonly skillRunner: RuntimeSkillRunner;
   private readonly logger: RunLogger;
+  private readonly store: RuntimeTaskStore;
   readonly maxFailedCount: number;
   private readonly now: () => string;
 
-  createTask(input: CreateRuntimeTaskInput): RuntimeTask {
+  async createTask(input: CreateRuntimeTaskInput): Promise<RuntimeTask> {
     const now = this.now();
     const task: RuntimeTask = {
       id: input.id,
@@ -54,23 +57,23 @@ export class RuntimeEngine {
       artifacts: {},
       roundStartedAt: { prd: now },
     };
-    this.tasks.set(task.id, task);
+    await this.store.save(task);
     this.logger.event('task.created', { taskId: task.id, title: task.title });
     return task;
   }
 
-  getTask(taskId: string): RuntimeTask {
-    const task = this.tasks.get(taskId);
+  async getTask(taskId: string): Promise<RuntimeTask> {
+    const task = await this.store.get(taskId);
     if (!task) throw new Error(`task not found: ${taskId}`);
     return task;
   }
 
-  listTasks(): RuntimeTask[] {
-    return [...this.tasks.values()];
+  async listTasks(): Promise<RuntimeTask[]> {
+    return this.store.list();
   }
 
   async step(taskId: string): Promise<RuntimeStepResult> {
-    const task = this.getTask(taskId);
+    const task = await this.getTask(taskId);
     if (task.status === 'archive') return { result: 'archive', task };
     if (task.status === 'human_needed') return { result: 'human_needed', task };
     if (task.status === 'archived') return { result: 'archive', task };
@@ -120,11 +123,13 @@ export class RuntimeEngine {
       summary: output.summary,
     });
 
-    return this.apply(task, nodeId, action, output.result, output.summary, handoff, now);
+    const result = this.apply(task, nodeId, action, output.result, output.summary, handoff, now);
+    await this.store.save(task);
+    return result;
   }
 
   async resume(taskId: string, input: ResumeInput = {}): Promise<RuntimeTask> {
-    const task = this.getTask(taskId);
+    const task = await this.getTask(taskId);
     const from = parseFrom(input.from, task);
     const node = RUNTIME_NODE_BY_ID.get(from.nodeId);
     if (!node) throw new Error(`unknown node: ${from.nodeId}`);
@@ -138,6 +143,7 @@ export class RuntimeEngine {
     task.failedCount = 0;
     task.lastError = input.feedback ?? null;
     task.roundStartedAt[from.nodeId] = now;
+    await this.store.save(task);
     this.logger.event('task.resume', {
       taskId,
       from: `${from.nodeId}/${from.action}`,
@@ -147,11 +153,12 @@ export class RuntimeEngine {
   }
 
   async confirmArchive(taskId: string): Promise<RuntimeTask> {
-    const task = this.getTask(taskId);
+    const task = await this.getTask(taskId);
     if (task.status !== 'archive') {
       throw new Error(`task ${taskId} is not waiting for archive confirmation`);
     }
     task.status = 'archived';
+    await this.store.save(task);
     this.logger.event('task.archived', { taskId });
     return task;
   }

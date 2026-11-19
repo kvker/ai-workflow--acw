@@ -11,7 +11,7 @@ export class FlowRunner {
 
   async run(taskId: string): Promise<RuntimeStepResult> {
     for (let index = 0; index < this.maxSteps; index += 1) {
-      const task = this.engine.getTask(taskId);
+      const task = await this.engine.getTask(taskId);
       if (task.status === 'archive') return { result: 'archive', task };
       if (task.status === 'human_needed') return { result: 'human_needed', task };
       if (task.status === 'archived') return { result: 'archive', task };

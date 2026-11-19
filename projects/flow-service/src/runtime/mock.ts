@@ -31,7 +31,7 @@ async function main(): Promise<void> {
     const processed = await harness.worker.runUntilIdle();
     harness.logger.event('mock.worker.done', { processed });
 
-    for (const task of harness.engine.listTasks()) {
+    for (const task of await harness.engine.listTasks()) {
       harness.logger.event('mock.task.state', {
         taskId: task.id,
         status: task.status,
@@ -41,11 +41,11 @@ async function main(): Promise<void> {
     }
 
     for (const taskId of ['task-1', 'task-2']) {
-      const task = harness.engine.getTask(taskId);
+      const task = await harness.engine.getTask(taskId);
       if (task.status === 'archive') await harness.engine.confirmArchive(taskId);
     }
 
-    const blocked = harness.engine.getTask('task-3');
+    const blocked = await harness.engine.getTask('task-3');
     harness.logger.event('mock.human.required', {
       taskId: blocked.id,
       status: blocked.status,
@@ -58,11 +58,11 @@ async function main(): Promise<void> {
     });
     await harness.worker.runUntilIdle();
 
-    const resumed = harness.engine.getTask('task-3');
+    const resumed = await harness.engine.getTask('task-3');
     if (resumed.status === 'archive') await harness.engine.confirmArchive('task-3');
 
     harness.logger.event('mock.summary', {
-      tasks: harness.engine.listTasks().map((task) => ({
+      tasks: (await harness.engine.listTasks()).map((task) => ({
         id: task.id,
         status: task.status,
         failedCount: task.failedCount,
