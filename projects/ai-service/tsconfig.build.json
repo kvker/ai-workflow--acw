@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "declaration": true,
+    "noEmit": false
+  },
+  "include": ["app.ts", "src/**/*.ts"],
+  "exclude": ["dist", "node_modules", "test"]
+}

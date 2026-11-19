@@ -1,0 +1,41 @@
+.DS_Store
+__pycache__/
+.pytest_cache/
+*.pyc
+*.pyo
+*.swp
+*.swo
+node_modules/
+dist/
+build/
+.worktrees/
+.omx/
+.code-review-graph/
+.local/
+.tmp/
+.run/
+.cc-connect/
+.playwright-cli/
+.idea/
+*.log
+*.pid
+.env
+.env.*
+!.env.example
+!.env.*.example
+.DS_Store
+.m2/
+.vscode/
+.gstack/
+.playwright-mcp/
+.agents/
+.claude/
+.codex/
+.opencode/
+
+# Local business repositories may exist for reference, but the material library
+# does not track business source or submodule gitlinks under modules/.
+modules/
+
+# 本地数据查询连接配置（含凭据，不提交）
+db-mcp-config.json

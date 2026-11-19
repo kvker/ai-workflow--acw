@@ -1,0 +1,33 @@
+node: development
+action: in
+skill_id: dev-in
+audit_wrapper: scripts/write_audit.py
+handoff:
+  json: artifacts/development-handoff.json
+  md: artifacts/development-handoff.md
+inputs:
+  - artifacts/prd.md
+  - workflow_state.product.children.prd
+  - 目标仓库路径与目标分支清单
+steps:
+  - id: upstream-state
+    skill: ai-loop-check-upstream-state
+    kind: skill
+    blocking: true
+    args:
+      target_node: development
+      rule: workflow_state.product.children.prd 为 completed
+  - id: artifact
+    skill: ai-loop-check-artifact
+    kind: skill
+    blocking: true
+    args:
+      files:
+        - artifacts/prd.md
+  - id: write-handoff
+    skill: ai-loop-write-handoff
+    kind: skill
+    blocking: true
+aggregate:
+  result: first-blocking-failure
+  error_code: from-step

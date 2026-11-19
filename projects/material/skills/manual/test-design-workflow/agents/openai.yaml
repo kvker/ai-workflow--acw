@@ -1,0 +1,4 @@
+interface:
+  display_name: "QA 测试用例生成总控"
+  short_description: "按 PRD 全量清单编译生成覆盖分析和 XMind 完整测试用例。"
+  default_prompt: "使用 $test-design-workflow 作为测试用例智能体生成测试设计分析统计和完整功能测试用例 XMind；必须先读取 hard gate / requirement breakdown / coverage / field / xmind references，执行清单冻结、PRD 原文 Diff、标题预分配、字段队列逐项生成和反向扫描；最终 XMind 必须严格使用 `- pc：` 与 `- 步骤N：` 同级、每个步骤只挂一个 `  - 预期：` 的导入格式；每个 PRD 字段、按钮、端别、流程分支都要映射到具体用例标题、步骤和预期；门禁发现未覆盖时必须先补齐并重跑门禁，仍因 PRD 缺失/矛盾/上下文不足/篇幅或能力边界无法补齐时才 fail-close，不得把尾部模块压缩成字段组。"

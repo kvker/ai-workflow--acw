@@ -1,0 +1,4 @@
+interface:
+  display_name: "发布前检查"
+  short_description: "用于检查测试结果、风险说明、回滚方案和发布条件。"
+  default_prompt: "使用 $release-readiness-check 对当前发布做最终检查，并输出风险说明、缺失项和发布建议。"

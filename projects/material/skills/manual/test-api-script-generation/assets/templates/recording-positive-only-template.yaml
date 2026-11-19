@@ -1,0 +1,49 @@
+# pytest-auto-api 录制接口 JSON 正向单接口 YAML 模板。
+#
+# 适用范围：
+# 1. 输入来自 `test-scene-script-generation` 的接口 JSON 单条 request。
+# 2. 只生成正向 case_id，供场景 YAML 引用。
+# 3. 默认生成 `_01`；如果同 method + url 已有基础正向 case，且入参字段/结构一致、只改参数值，当前场景只需新增一个 `base` 派生正向 case。
+#    如果入参字段集合、嵌套结构或数组元素结构变化，写独立完整正向 case，不使用 `base`。
+# 4. 不生成异常、边界或 token 缺失用例。
+# 5. 写入最终 YAML 前必须删除所有占位字段和示例字段；生成后执行 validate_api_yaml.py --recording-mode。
+
+# @Time : {YYYY-MM-DD}
+# @Author : {author}
+# @File : {dir_platform}_{module}_{function}.yaml
+
+case_common:
+  allureEpic: "{platform_name}接口"
+  allureFeature: "{module_name}"
+  allureStory: "{function_name}"
+
+{dir_platform}_{module}_{function}_01:
+  host: ${{host()}}
+  url: {path}
+  method: {method}
+  detail: "{detail}"
+  headers:
+    Content-Type: {requestContentType}
+    # TODO: requestContentType 为空或目标目录 GET/params 用例不写 Content-Type 时删除本行
+    token: $cache{login_token_admin}
+    # TODO: 按 references/generation-rules.md 的登录角色映射确认 token cache key
+  requestType: {requestType}
+  is_run: true
+  data:
+    # TODO: 根据 requestType 写入 query / requestBody / rawRequestBody 解析后的真实参数；禁止保留 field1/value1 示例
+    field1: "value1"
+  dependence_case: false
+  assert:
+    code:
+      jsonpath: $.code
+      type: ==
+      value: "0"
+      AssertType:
+
+# 可选：同接口多业务正向场景。仅当目标文件已有同 method + url 的基础正向 case，且入参字段/结构一致、只改参数值时保留。
+{dir_platform}_{module}_{function}_{scenario_suffix}_01:
+  base: {dir_platform}_{module}_{function}_01
+  detail: "{scenario_detail}"
+  data:
+    # TODO: 只写当前业务场景与基础 case 不同的字段值；如果字段集合或结构变化，不使用 base，改写独立完整 case
+    field1: "scenario_value"

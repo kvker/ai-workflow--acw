@@ -1,0 +1,4 @@
+interface:
+  display_name: "业务场景与场景用例设计"
+  short_description: "梳理业务场景、状态机和流程分支，并设计场景用例。"
+  default_prompt: "使用 $test-scenario-matrix-builder 根据 PRD 流程图、状态机、审批流、Phase1 清单和 Phase2 功能用例设计场景用例；先读取 hard gate / xmind references，缺少流程分支清单时补读 requirement breakdown；XMind 片段必须严格使用 `- pc：` 与 `- 步骤N：` 同级、每个步骤只挂一个 `  - 预期：`；按流程分支队列逐项覆盖主流程、分支、异常、边界、状态迁移和不支持/不允许限制，存在未覆盖项时必须 fail-close。"

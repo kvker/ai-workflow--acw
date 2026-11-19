@@ -1,0 +1,4 @@
+interface:
+  display_name: "前端接口文档验证"
+  short_description: "核对接口文档与前端实现吻合度"
+  default_prompt: "Use $dev-api-doc-review to verify whether API docs satisfy the frontend implementation and Mock replacement plan."

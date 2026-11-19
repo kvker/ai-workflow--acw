@@ -1,0 +1,4 @@
+interface:
+  display_name: "白盒测试核对"
+  short_description: "逐条逐步核对多仓代码实现并输出白盒测试结论。"
+  default_prompt: "使用 $qa-whitebox-test-review 根据测试用例和多仓代码做白盒测试审查，逐条逐步输出表格结论、代码证据和风险。"

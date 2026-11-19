@@ -1,0 +1,30 @@
+node: prd
+action: in
+skill_id: pm-in
+audit_wrapper: scripts/write_audit.py
+handoff:
+  json: artifacts/prd-handoff.json
+  md: artifacts/prd-handoff.md
+inputs:
+  - 任务上下文：task_id、skill_run_id、node_id、skill_id
+  - workflow_state
+  - 任务标题、描述、需求来源
+steps:
+  - id: upstream-state
+    skill: ai-loop-check-upstream-state
+    kind: skill
+    blocking: true
+    args:
+      target_node: prd
+      rule: 任务已通过分级 gate，且当前自动节点为 prd
+  - id: task-description
+    skill: ai-loop-check-task-description
+    kind: skill
+    blocking: true
+  - id: write-handoff
+    skill: ai-loop-write-handoff
+    kind: skill
+    blocking: true
+aggregate:
+  result: first-blocking-failure
+  error_code: from-step

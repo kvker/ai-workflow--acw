@@ -1,0 +1,4 @@
+interface:
+  display_name: "拆分功能模块"
+  short_description: "提取功能清单、叶子需求、字段范围、PRD 全量清单和原文 Diff。"
+  default_prompt: "使用 $test-function-module-breakdown 根据 PRD 提取 Phase1 输入基线；先读取 hard gate / requirement breakdown references，建立功能清单基线、PRD 叶子需求清单、页面对象子模块、字段覆盖范围索引和 PRD 全量清单草稿；随后执行 PRD 原文 Diff 对账，章节、表格行、流程图边、按钮入口、字段行、状态迁移必须映射到清单或说明原因；存在需补拆条目时先补进清单，不能进入 Phase2。"

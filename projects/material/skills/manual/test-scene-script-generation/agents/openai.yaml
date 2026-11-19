@@ -1,0 +1,4 @@
+interface:
+  display_name: "录制场景脚本生成"
+  short_description: "根据 HAR/Charles 录制和接口自动化场景用例生成、门禁检查并调试场景 YAML。"
+  default_prompt: "使用 $test-scene-script-generation 根据 .har/.chls 录制文件和接口自动化场景用例生成 scene draft，再生成、Review Gate 检查、运行并调试 pytest-auto-api 场景 YAML。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "接口自动化场景用例生成"
+  short_description: "把完整测试用例中的 P0/P1 转成接口自动化场景用例。"
+  default_prompt: "使用 $test-api-scenario-case-builder 根据完整测试用例中的 P0/P1 用例，过滤纯前端内容，输出可交给 test-scene-script-generation 的接口自动化场景用例 Markdown。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Git Worktrees"
+  short_description: "Use project worktree conventions for parallel Git feature work."
+  default_prompt: "Use $git-worktrees to set up or manage a project Git worktree with the local conventions."

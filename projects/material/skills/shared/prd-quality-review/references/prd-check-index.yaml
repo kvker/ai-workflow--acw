@@ -1,0 +1,70 @@
+version: 1
+name: PRD 门禁切片索引
+purpose: >
+  将 PRD 门禁拆成可脚本检查和可语义检查的小切片，避免一次性加载完整
+  prd-final-document-standard.md 导致上下文压缩后漏项。
+
+default_input: artifacts/prd.md
+
+output_schema:
+  规则编号: string
+  检查切片: string
+  检查状态: 通过 / 阻断 / 跳过 / 需人工判断
+  严重级别: P0 / P1 / P2 / P3 / 无
+  问题摘要: string
+  证据位置:
+    文件: string
+    行号: number / null
+  修复建议: string
+  是否阻断通行证: 是 / 否
+
+static_gate:
+  command: python3 skills/shared/prd-quality-review/scripts/prd_static_gate.py artifacts/prd.md
+  blocks_on_failure: true
+  output: JSON
+
+slices:
+  - id: PRD-STATIC-001
+    name: 文件与格式
+    runner: python
+    rule_file: references/checks/01-file-format.md
+
+  - id: PRD-STRUCT-001
+    name: 必填章节
+    runner: python
+    rule_file: references/checks/02-required-sections.md
+
+  - id: PRD-FLOW-001
+    name: 主流程与业务流程
+    runner: llm
+    rule_file: references/checks/03-flow.md
+    depends_on:
+      - PRD-STATIC-001
+      - PRD-STRUCT-001
+
+  - id: PRD-INTERACTION-001
+    name: 功能交互
+    runner: llm
+    rule_file: references/checks/04-interaction.md
+
+  - id: PRD-FIELD-001
+    name: 字段与数据来源
+    runner: llm
+    rule_file: references/checks/05-field-source.md
+
+  - id: PRD-BE-FACT-001
+    name: 后端可落地业务事实
+    runner: llm
+    rule_file: references/checks/06-backend-facts.md
+    trigger: PRD 涉及查询、统计、写入、状态流转、跨系统、导入导出、回调、同步或批处理
+
+  - id: PRD-RISK-001
+    name: 风险与确认状态
+    runner: python_then_llm
+    rule_file: references/checks/07-risk-confirmation.md
+
+  - id: PRD-GLOBAL-001
+    name: 全局产品规则
+    runner: llm
+    rule_file: references/checks/08-global-rules.md
+    trigger: PRD 涉及编号、时间、人员、金额、状态、表格、表单、审批、导入导出或审计记录

@@ -1,0 +1,4 @@
+interface:
+  display_name: "源码影响面审查"
+  short_description: "结合 PRD 和技术方案审查源码 Diff 风险"
+  default_prompt: "使用 $source-impact-review，根据这份 PRD（如有）和 artifact/be 下的技术方案审查当前源码 Diff，并输出中文影响面报告；技术方案明确符合且不违反 PRD 或公共契约的问题才可不计入阻断。没有 PRD 时只输出源码风险结论。"

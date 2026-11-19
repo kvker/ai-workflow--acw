@@ -1,0 +1,496 @@
+{
+  "schemaVersion": 4,
+  "generatedAt": "2026-11-18T06:03:14.139Z",
+  "root": "projects",
+  "rootExists": true,
+  "diagnostics": [],
+  "workspaces": [
+    {
+      "name": "ai-service",
+      "path": "projects/ai-service",
+      "scan": {
+        "entriesScanned": 154,
+        "filesScanned": 138,
+        "scanLimit": 600,
+        "truncated": false
+      },
+      "fileTypes": [
+        {
+          "extension": ".ts",
+          "count": 129
+        },
+        {
+          "extension": ".json",
+          "count": 6
+        },
+        {
+          "extension": ".md",
+          "count": 2
+        },
+        {
+          "extension": ".cjs",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "id": "package:build-44575cf5b28512d7",
+          "type": "command",
+          "purpose": "review",
+          "executable": "npm",
+          "args": [
+            "run",
+            "build"
+          ],
+          "cwd": "projects/ai-service",
+          "source": "package.json scripts.build",
+          "confidence": "high"
+        },
+        {
+          "id": "package:check-20f65c28671b4093",
+          "type": "command",
+          "purpose": "review",
+          "executable": "npm",
+          "args": [
+            "run",
+            "check"
+          ],
+          "cwd": "projects/ai-service",
+          "source": "package.json scripts.check",
+          "confidence": "high"
+        },
+        {
+          "id": "package:test-9f86d081884c7d65",
+          "type": "command",
+          "purpose": "review",
+          "executable": "npm",
+          "args": [
+            "run",
+            "test"
+          ],
+          "cwd": "projects/ai-service",
+          "source": "package.json scripts.test",
+          "confidence": "high"
+        },
+        {
+          "id": "package:typecheck-0abcfcbf1d4899dc",
+          "type": "command",
+          "purpose": "review",
+          "executable": "npm",
+          "args": [
+            "run",
+            "typecheck"
+          ],
+          "cwd": "projects/ai-service",
+          "source": "package.json scripts.typecheck",
+          "confidence": "high"
+        },
+        {
+          "id": "inspect:text",
+          "type": "inspection",
+          "purpose": "review",
+          "instruction": "核对文本结构、引用、链接、格式和完成标准。",
+          "cwd": "projects/ai-service",
+          "source": "text materials present",
+          "confidence": "medium"
+        },
+        {
+          "id": "inspect:structured-data",
+          "type": "inspection",
+          "purpose": "review",
+          "instruction": "核对格式、字段、完整性和任务约束。",
+          "cwd": "projects/ai-service",
+          "source": "structured data present",
+          "confidence": "medium"
+        },
+        {
+          "id": "inspect:requirements",
+          "type": "inspection",
+          "purpose": "review",
+          "instruction": "逐项核对实际产出与 requirements，并记录证据和未解决事项。",
+          "cwd": "projects/ai-service",
+          "source": "ACW workflow",
+          "confidence": "medium"
+        }
+      ]
+    },
+    {
+      "name": "flow-service",
+      "path": "projects/flow-service",
+      "scan": {
+        "entriesScanned": 28,
+        "filesScanned": 20,
+        "scanLimit": 600,
+        "truncated": false
+      },
+      "fileTypes": [
+        {
+          "extension": ".ts",
+          "count": 12
+        },
+        {
+          "extension": ".json",
+          "count": 4
+        },
+        {
+          "extension": ".md",
+          "count": 2
+        },
+        {
+          "extension": ".cjs",
+          "count": 1
+        },
+        {
+          "extension": ".yaml",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "id": "package:build-44575cf5b28512d7",
+          "type": "command",
+          "purpose": "review",
+          "executable": "npm",
+          "args": [
+            "run",
+            "build"
+          ],
+          "cwd": "projects/flow-service",
+          "source": "package.json scripts.build",
+          "confidence": "high"
+        },
+        {
+          "id": "package:check-20f65c28671b4093",
+          "type": "command",
+          "purpose": "review",
+          "executable": "npm",
+          "args": [
+            "run",
+            "check"
+          ],
+          "cwd": "projects/flow-service",
+          "source": "package.json scripts.check",
+          "confidence": "high"
+        },
+        {
+          "id": "package:test-9f86d081884c7d65",
+          "type": "command",
+          "purpose": "review",
+          "executable": "npm",
+          "args": [
+            "run",
+            "test"
+          ],
+          "cwd": "projects/flow-service",
+          "source": "package.json scripts.test",
+          "confidence": "high"
+        },
+        {
+          "id": "package:typecheck-0abcfcbf1d4899dc",
+          "type": "command",
+          "purpose": "review",
+          "executable": "npm",
+          "args": [
+            "run",
+            "typecheck"
+          ],
+          "cwd": "projects/flow-service",
+          "source": "package.json scripts.typecheck",
+          "confidence": "high"
+        },
+        {
+          "id": "inspect:text",
+          "type": "inspection",
+          "purpose": "review",
+          "instruction": "核对文本结构、引用、链接、格式和完成标准。",
+          "cwd": "projects/flow-service",
+          "source": "text materials present",
+          "confidence": "medium"
+        },
+        {
+          "id": "inspect:structured-data",
+          "type": "inspection",
+          "purpose": "review",
+          "instruction": "核对格式、字段、完整性和任务约束。",
+          "cwd": "projects/flow-service",
+          "source": "structured data present",
+          "confidence": "medium"
+        },
+        {
+          "id": "inspect:requirements",
+          "type": "inspection",
+          "purpose": "review",
+          "instruction": "逐项核对实际产出与 requirements，并记录证据和未解决事项。",
+          "cwd": "projects/flow-service",
+          "source": "ACW workflow",
+          "confidence": "medium"
+        }
+      ]
+    },
+    {
+      "name": "material",
+      "path": "projects/material",
+      "scan": {
+        "entriesScanned": 402,
+        "filesScanned": 248,
+        "scanLimit": 600,
+        "truncated": false
+      },
+      "fileTypes": [
+        {
+          "extension": ".md",
+          "count": 182
+        },
+        {
+          "extension": ".yaml",
+          "count": 31
+        },
+        {
+          "extension": ".py",
+          "count": 30
+        },
+        {
+          "extension": ".txt",
+          "count": 2
+        },
+        {
+          "extension": ".mjs",
+          "count": 1
+        },
+        {
+          "extension": ".png",
+          "count": 1
+        },
+        {
+          "extension": ".svg",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "id": "inspect:text",
+          "type": "inspection",
+          "purpose": "review",
+          "instruction": "核对文本结构、引用、链接、格式和完成标准。",
+          "cwd": "projects/material",
+          "source": "text materials present",
+          "confidence": "medium"
+        },
+        {
+          "id": "inspect:structured-data",
+          "type": "inspection",
+          "purpose": "review",
+          "instruction": "核对格式、字段、完整性和任务约束。",
+          "cwd": "projects/material",
+          "source": "structured data present",
+          "confidence": "medium"
+        },
+        {
+          "id": "inspect:visual",
+          "type": "inspection",
+          "purpose": "review",
+          "instruction": "渲染并检查内容完整性、可读性、尺寸和导出结果。",
+          "cwd": "projects/material",
+          "source": "visual materials present",
+          "confidence": "medium"
+        },
+        {
+          "id": "inspect:requirements",
+          "type": "inspection",
+          "purpose": "review",
+          "instruction": "逐项核对实际产出与 requirements，并记录证据和未解决事项。",
+          "cwd": "projects/material",
+          "source": "ACW workflow",
+          "confidence": "medium"
+        }
+      ]
+    },
+    {
+      "name": "web",
+      "path": "projects/web",
+      "scan": {
+        "entriesScanned": 30,
+        "filesScanned": 24,
+        "scanLimit": 600,
+        "truncated": false
+      },
+      "fileTypes": [
+        {
+          "extension": ".tsx",
+          "count": 7
+        },
+        {
+          "extension": ".ts",
+          "count": 6
+        },
+        {
+          "extension": ".json",
+          "count": 4
+        },
+        {
+          "extension": ".md",
+          "count": 2
+        },
+        {
+          "extension": ".cjs",
+          "count": 1
+        },
+        {
+          "extension": ".css",
+          "count": 1
+        },
+        {
+          "extension": ".html",
+          "count": 1
+        },
+        {
+          "extension": ".js",
+          "count": 1
+        },
+        {
+          "extension": ".svg",
+          "count": 1
+        }
+      ],
+      "actions": [
+        {
+          "id": "package:build-44575cf5b28512d7",
+          "type": "command",
+          "purpose": "review",
+          "executable": "npm",
+          "args": [
+            "run",
+            "build"
+          ],
+          "cwd": "projects/web",
+          "source": "package.json scripts.build",
+          "confidence": "high"
+        },
+        {
+          "id": "package:check-20f65c28671b4093",
+          "type": "command",
+          "purpose": "review",
+          "executable": "npm",
+          "args": [
+            "run",
+            "check"
+          ],
+          "cwd": "projects/web",
+          "source": "package.json scripts.check",
+          "confidence": "high"
+        },
+        {
+          "id": "package:lint-da966368ea663ea5",
+          "type": "command",
+          "purpose": "review",
+          "executable": "npm",
+          "args": [
+            "run",
+            "lint"
+          ],
+          "cwd": "projects/web",
+          "source": "package.json scripts.lint",
+          "confidence": "high"
+        },
+        {
+          "id": "package:preview-5975cf1bba432391",
+          "type": "command",
+          "purpose": "preview",
+          "executable": "npm",
+          "args": [
+            "run",
+            "preview"
+          ],
+          "cwd": "projects/web",
+          "source": "package.json scripts.preview",
+          "confidence": "medium"
+        },
+        {
+          "id": "package:test-e2e-99120911f62d2d31",
+          "type": "command",
+          "purpose": "review",
+          "executable": "npm",
+          "args": [
+            "run",
+            "test:e2e"
+          ],
+          "cwd": "projects/web",
+          "source": "package.json scripts.test:e2e",
+          "confidence": "high"
+        },
+        {
+          "id": "inspect:text",
+          "type": "inspection",
+          "purpose": "review",
+          "instruction": "核对文本结构、引用、链接、格式和完成标准。",
+          "cwd": "projects/web",
+          "source": "text materials present",
+          "confidence": "medium"
+        },
+        {
+          "id": "inspect:structured-data",
+          "type": "inspection",
+          "purpose": "review",
+          "instruction": "核对格式、字段、完整性和任务约束。",
+          "cwd": "projects/web",
+          "source": "structured data present",
+          "confidence": "medium"
+        },
+        {
+          "id": "inspect:visual",
+          "type": "inspection",
+          "purpose": "review",
+          "instruction": "渲染并检查内容完整性、可读性、尺寸和导出结果。",
+          "cwd": "projects/web",
+          "source": "visual materials present",
+          "confidence": "medium"
+        },
+        {
+          "id": "inspect:requirements",
+          "type": "inspection",
+          "purpose": "review",
+          "instruction": "逐项核对实际产出与 requirements，并记录证据和未解决事项。",
+          "cwd": "projects/web",
+          "source": "ACW workflow",
+          "confidence": "medium"
+        }
+      ]
+    },
+    {
+      "name": "workspace",
+      "path": "projects/workspace",
+      "scan": {
+        "entriesScanned": 17,
+        "filesScanned": 10,
+        "scanLimit": 600,
+        "truncated": false
+      },
+      "fileTypes": [
+        {
+          "extension": ".md",
+          "count": 10
+        }
+      ],
+      "actions": [
+        {
+          "id": "inspect:text",
+          "type": "inspection",
+          "purpose": "review",
+          "instruction": "核对文本结构、引用、链接、格式和完成标准。",
+          "cwd": "projects/workspace",
+          "source": "text materials present",
+          "confidence": "medium"
+        },
+        {
+          "id": "inspect:requirements",
+          "type": "inspection",
+          "purpose": "review",
+          "instruction": "逐项核对实际产出与 requirements，并记录证据和未解决事项。",
+          "cwd": "projects/workspace",
+          "source": "ACW workflow",
+          "confidence": "medium"
+        }
+      ]
+    }
+  ]
+}

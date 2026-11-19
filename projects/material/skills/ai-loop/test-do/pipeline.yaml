@@ -1,0 +1,65 @@
+node: testing
+action: do
+skill_id: test-do
+audit_wrapper: scripts/write_audit.py
+handoff:
+  json: artifacts/testing-handoff.json
+  md: artifacts/testing-handoff.md
+inputs:
+  - artifacts/prd.md
+  - artifacts/development-handoff.json
+  - artifacts/deployment-checklist.md
+  - artifacts/qa/test-results/{task_id}-*/
+  - artifacts/qa/manual-feedback/
+  - repos/
+steps:
+  - id: whitebox
+    skill: qa-whitebox-test-review
+    kind: agent
+    agent: ai-loop/whitebox-reviewer
+    sync: true
+    blocking: true
+    args:
+      fallback_skill: qa-whitebox-test-review
+      fallback_when: 工作区没有 .codex/agents/ai-loop/whitebox-reviewer.md
+      outputs:
+        - artifacts/testing-report.md
+        - artifacts/reviews/whitebox.json
+      rule: 必须同步等待，禁止后台启动；两个产物都存在且非空后才能继续
+  - id: source-impact
+    skill: source-impact-review
+    kind: skill
+    blocking: true
+    args:
+      mode: review
+      baseline: merge-base(base_ref, 当前开发分支)；base_ref 由任务上下文提供，默认示例 origin/main
+      report: artifacts/qa/source-impact-review.md
+  - id: verification-class
+    skill: ai-loop-check-verification-class
+    kind: skill
+    blocking: true
+    args:
+      mode: testing
+  - id: entry-point
+    skill: ai-loop-check-entry-point
+    kind: skill
+    blocking: true
+    args:
+      mode: report
+  - id: deployment-checklist
+    skill: ai-loop-author-deployment-checklist
+    kind: skill
+    blocking: true
+    args:
+      mode: supplement
+  - id: write-handoff
+    skill: ai-loop-write-handoff
+    kind: skill
+    blocking: true
+aggregate:
+  result: first-blocking-failure
+  error_code: from-step
+  artifacts:
+    - artifacts/testing-report.md
+    - artifacts/testing-handoff.md
+    - artifacts/qa/source-impact-review.md

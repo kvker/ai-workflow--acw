@@ -1,0 +1,7 @@
+node_modules/
+node_modules.__service_vendor_backup__/
+dist/
+data/
+.env
+*.log
+.DS_Store

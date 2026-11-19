@@ -1,0 +1,47 @@
+node: testing
+action: out
+skill_id: test-out
+audit_wrapper: scripts/write_audit.py
+handoff:
+  json: artifacts/testing-handoff.json
+  md: artifacts/testing-handoff.md
+inputs:
+  - artifacts/testing-report.md
+  - artifacts/testing-handoff.md
+  - artifacts/deployment-checklist.md
+  - artifacts/qa/source-impact-review.md
+steps:
+  - id: testing-report
+    skill: ai-loop-check-testing-report
+    kind: skill
+    blocking: true
+  - id: compile
+    skill: ai-loop-check-static
+    kind: skill
+    blocking: true
+    args:
+      mode: reuse
+  - id: deployment-checklist
+    skill: ai-loop-author-deployment-checklist
+    kind: skill
+    blocking: true
+    args:
+      mode: verify
+  - id: entry-point
+    skill: ai-loop-check-entry-point
+    kind: skill
+    blocking: true
+    args:
+      mode: out
+  - id: write-handoff
+    skill: ai-loop-write-handoff
+    kind: skill
+    blocking: true
+aggregate:
+  result: first-blocking-failure
+  error_code: from-step
+  artifacts:
+    - artifacts/testing-report.md
+    - artifacts/testing-handoff.md
+    - artifacts/deployment-checklist.md
+    - artifacts/qa/source-impact-review.md

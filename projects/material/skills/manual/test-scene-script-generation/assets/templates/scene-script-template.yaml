@@ -1,0 +1,107 @@
+# pytest-auto-api 场景 YAML 脚本模板。
+#
+# 使用前请先确认：
+# 1. 优先复用 `{pytest_auto_api_repo}/data/scene/` 下现有目录结构。
+# 2. 审批、工作流、资管和服务等公共流程优先复用公共场景 `scene_id`。
+# 3. 只保留符合真实场景的片段，写入最终 YAML 前删除不适用示例。
+#
+# 生成原则：
+# 1. 场景级断言统一使用 `assert:`，禁止使用 `scene_assert:`。
+# 2. SQL 不能单独作为步骤，必须依附在 `case_id` 或 `scene_id` 步骤上。
+# 3. `case_id` / `scene_id` 无法确定时使用 `# TODO: 人工确认`。
+# 4. 断言按 L1/L2/L3 分层生成：L1 核心状态必须保留，L2 关键关联默认保留，L3 展示/顺序字段谨慎使用弱断言。
+# 5. 一个 YAML 文件只保留一个业务 `scene_id` 顶级节点；多个场景必须拆成多个 YAML 文件。
+# 6. 涉及设备等并发敏感测试数据时先读 references/test-data-conventions.md，设备 ID 通过 set_cache_vars: ${{get_equipment_id()}} 获取。
+
+# @Time : {YYYY-MM-DD}
+# @Author : {author}
+# @File : {scene_file}.yaml
+# @Description : {场景描述}
+
+scene_common:
+  allureEpic: "{平台名称}"
+  allureFeature: "{模块}场景"
+  allureStory: "{场景名称}"
+
+# 基础场景：新增、查询、公共审批。
+"{scene_id}_01":
+  detail: "{场景描述}"
+  pytestMark: scene
+  steps:
+    - step_name: "1. 新增{数据}"
+      case_id: "{dir_platform}_{module}_{function}_01"
+      data:
+        field1: "value1"
+      export_vars:
+        business_id: $.data.id
+        business_no: $.data.businessNo
+        # TODO: 人工确认 - 若接口返回字段不一致，请按真实响应调整
+
+    - step_name: "2. 查询{数据}详情"
+      case_id: "{dir_platform}_{module}_{query_function}_01"
+      sleep: 1
+      data:
+        id: $cache{business_id}
+      export_vars:
+        status: $.data.status
+        business_no_in_detail: $.data.businessNo
+
+    # 使用前必须通过 index_scene_base.py 查到候选，并打开真源 YAML 确认适配；如无公共场景可复用，删除此步骤并改为具体 case_id。
+    - step_name: "3. 审批通过"
+      scene_id: "{workflow_agree_scene_id}"
+      data:
+        sourceNo: $cache{business_no}
+      # TODO: 人工确认 - 用 index_scene_base.py 确认 scene_id、入参和导出变量适配当前审批链路
+
+  assert:
+    # L1 核心状态断言：验证业务终态。
+    l1_status_check:
+      jsonpath: "$steps[1].response.data.status"
+      type: ==
+      value: 1
+      AssertType:
+    # L2 关键关联断言：证明查询结果是本场景创建的数据。
+    l2_business_no_check:
+      jsonpath: "$steps[1].response.data.businessNo"
+      type: ==
+      value: $cache{business_no}
+      AssertType:
+    # L3 展示/辅助断言：只有用例明确要求时保留，优先使用弱断言。
+    l3_display_name_check:
+      jsonpath: "$steps[1].response.data.displayName"
+      type: contains
+      value: "{关键展示词}"
+      AssertType:
+
+# 可选：带 SQL 前置和恢复的场景片段。
+"{scene_id}_02":
+  detail: "{场景描述}-带前置数据准备"
+  pytestMark: scene
+  steps:
+    - step_name: "1. 准备配置并发起操作"
+      case_id: "{dir_platform}_{module}_{function}_01"
+      setup_sql:
+        - "SELECT id, value FROM config WHERE key = 'daily_claim_limit'"
+      export_sql_vars:
+        config_id: $[0].id
+        original_value: $[0].value
+      data:
+        field1: "value1"
+      export_vars:
+        business_id: $.data.id
+
+    - step_name: "2. 查询并恢复配置"
+      case_id: "{dir_platform}_{module}_{query_function}_01"
+      sleep: 1
+      data:
+        id: $cache{business_id}
+      teardown_sql:
+        - "UPDATE config SET value = '$cache{original_value}' WHERE id = '$cache{config_id}'"
+      # TODO: 人工确认 - 确认 teardown_sql 是否需要查询结果导出
+
+# SQL 使用说明：
+# 1. `setup_sql`：步骤执行前执行，用于准备数据或修改配置。
+# 2. `teardown_sql`：步骤执行后执行，用于清理数据或恢复配置。
+# 3. `export_sql_vars`：导出 setup_sql 查询结果，格式 `$[索引].字段名`。
+# 4. `export_teardown_sql_vars`：导出 teardown_sql 查询结果。
+# 5. SQL 中可以使用 `$cache{变量名}` 引用缓存变量。

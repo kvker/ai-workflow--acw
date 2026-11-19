@@ -1,0 +1,95 @@
+openapi: 3.0.3
+info:
+  title: AI Workflow Flow Service
+  version: 0.1.0
+  description: 通用工作流参考实现：任务、节点推进、handoff 和人工节点。
+paths:
+  /health:
+    get:
+      summary: 健康检查
+      responses:
+        '200':
+          description: OK
+  /api/workflow:
+    get:
+      summary: 读取当前工作流定义
+      responses:
+        '200':
+          description: WorkflowDefinition
+  /api/tasks:
+    get:
+      summary: 列出任务
+      responses:
+        '200':
+          description: 任务列表
+    post:
+      summary: 创建任务
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title: { type: string }
+                description: { type: string }
+      responses:
+        '201':
+          description: 任务
+  /api/tasks/{taskId}:
+    get:
+      summary: 读取任务
+      parameters:
+        - { name: taskId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: 任务
+  /api/tasks/{taskId}/start:
+    post:
+      summary: 启动任务
+      parameters:
+        - { name: taskId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: 任务
+  /api/tasks/{taskId}/run:
+    post:
+      summary: 执行当前动作
+      parameters:
+        - { name: taskId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: 任务与 handoff
+  /api/tasks/{taskId}/handoff:
+    post:
+      summary: 提交外部 handoff
+      parameters:
+        - { name: taskId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: 任务与 handoff
+  /api/tasks/{taskId}/complete:
+    post:
+      summary: 完成人工节点
+      parameters:
+        - { name: taskId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: 任务
+  /api/tasks/{taskId}/resume:
+    post:
+      summary: 从阻断状态恢复
+      parameters:
+        - { name: taskId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: 任务
+  /api/tasks/{taskId}/handoffs:
+    get:
+      summary: 列出任务 handoff
+      parameters:
+        - { name: taskId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: handoff 列表

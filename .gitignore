@@ -1,0 +1,25 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies and build outputs
+node_modules/
+dist/
+build/
+data/
+service-data/
+workspaces/
+all-repos/
+test-results/
+*.log
+
+# Editor / OS noise
+.DS_Store
+**/.DS_Store
+.idea/
+.vscode/
+
+# Local drafts and scratch
+.tmp/
+*.local

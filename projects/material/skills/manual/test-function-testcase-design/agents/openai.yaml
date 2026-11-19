@@ -1,0 +1,4 @@
+interface:
+  display_name: "功能用例设计"
+  short_description: "按字段队列和 PRD 全量清单设计功能用例并逐项对账。"
+  default_prompt: "使用 $test-function-testcase-design 根据 Phase1 功能清单、PRD 叶子需求、字段范围索引和 PRD 全量清单生成功能用例；先读取 hard gate / field / xmind references，缺清单时补读 requirement breakdown；按页面对象逐个清空字段队列，为每个字段、按钮和规则预分配单项标题并写步骤/预期；XMind 片段必须严格使用 `- pc：` 与 `- 步骤N：` 同级、每个步骤只挂一个 `  - 预期：`；列表/详情字段同时覆盖来源和展示，存在未覆盖项时必须 fail-close，不得用字段组 case 替代。"

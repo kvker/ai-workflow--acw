@@ -1,0 +1,19 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "{env:CHAT_MODEL_PROVIDER}/{env:CHAT_MODEL}",
+  "provider": {
+    "{env:CHAT_MODEL_PROVIDER}": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "DeepSeek 官方",
+      "options": {
+        "baseURL": "{env:CHAT_BASE_URL}",
+        "apiKey": "{env:CHAT_API_KEY}"
+      },
+      "models": {
+        "{env:CHAT_MODEL}": {
+          "name": "{env:CHAT_MODEL_NAME}"
+        }
+      }
+    }
+  }
+}

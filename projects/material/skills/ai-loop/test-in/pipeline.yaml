@@ -1,0 +1,31 @@
+node: testing
+action: in
+skill_id: test-in
+audit_wrapper: scripts/write_audit.py
+handoff:
+  json: artifacts/testing-handoff.json
+  md: artifacts/testing-handoff.md
+inputs:
+  - workflow_state.delivery.children.development
+  - 目标仓库路径与目标分支清单
+steps:
+  - id: upstream-state
+    skill: ai-loop-check-upstream-state
+    kind: skill
+    blocking: true
+    args:
+      target_node: testing
+      rule: workflow_state.delivery.children.development 为 completed
+  - id: branch
+    skill: ai-loop-check-branch
+    kind: skill
+    blocking: true
+    optional: true
+    when: 工作区使用 Git 且任务提供了目标分支
+  - id: write-handoff
+    skill: ai-loop-write-handoff
+    kind: skill
+    blocking: true
+aggregate:
+  result: first-blocking-failure
+  error_code: from-step

@@ -1,0 +1,61 @@
+node: development
+action: out
+skill_id: dev-out
+audit_wrapper: scripts/write_audit.py
+handoff:
+  json: artifacts/development-handoff.json
+  md: artifacts/development-handoff.md
+inputs:
+  - artifacts/prd.md
+  - artifacts/development-handoff.json
+  - 各目标仓库 git status 与 git diff
+steps:
+  - id: shared-component
+    skill: ai-loop-check-shared-component
+    kind: skill
+    blocking: true
+    optional: true
+    when: 任务配置了公共组件目录（如 packages/ui/**）
+  - id: change-scope
+    skill: ai-loop-verify-change-scope
+    kind: skill
+    blocking: true
+  - id: symbol-resolution
+    skill: ai-loop-check-symbol-resolution
+    kind: skill
+    blocking: true
+    optional: true
+    when: 任务配置了语言级符号检查适配器
+  - id: compile
+    skill: ai-loop-check-static
+    kind: skill
+    blocking: true
+    args:
+      mode: run
+  - id: repo-coverage
+    skill: ai-loop-check-repo-coverage
+    kind: skill
+    blocking: true
+    args:
+      mode: verify
+  - id: entry-point
+    skill: ai-loop-check-entry-point
+    kind: skill
+    blocking: true
+    args:
+      mode: out
+  - id: deployment-checklist
+    skill: ai-loop-author-deployment-checklist
+    kind: skill
+    blocking: true
+    args:
+      mode: draft
+  - id: write-handoff
+    skill: ai-loop-write-handoff
+    kind: skill
+    blocking: true
+aggregate:
+  result: first-blocking-failure
+  error_code: from-step
+  artifacts:
+    - artifacts/deployment-checklist.md

@@ -1,0 +1,36 @@
+node: prd
+action: out
+skill_id: pm-out
+audit_wrapper: scripts/write_audit.py
+handoff:
+  json: artifacts/prd-handoff.json
+  md: artifacts/prd-handoff.md
+inputs:
+  - artifacts/prd.md
+  - 任务上下文：task_id、skill_run_id、node_id、skill_id
+steps:
+  - id: prd-structure
+    skill: ai-loop-check-prd-structure
+    kind: skill
+    blocking: true
+  - id: prd-quality
+    skill: prd-quality-review
+    kind: agent
+    agent: ai-loop/prd-quality-reviewer
+    sync: true
+    blocking: true
+    optional: true
+    when: AI_LOOP_REVIEWER_MODE 不为 off 时执行，结论以审查官 artifacts/reviews/prd-quality.json 为准
+    args:
+      outputs:
+        - artifacts/reviews/prd-quality.json
+        - artifacts/reviews/prd-quality.md
+  - id: write-handoff
+    skill: ai-loop-write-handoff
+    kind: skill
+    blocking: true
+aggregate:
+  result: first-blocking-failure
+  error_code: from-step
+  artifacts:
+    - artifacts/prd.md

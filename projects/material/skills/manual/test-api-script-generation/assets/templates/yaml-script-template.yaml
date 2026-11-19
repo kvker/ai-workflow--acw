@@ -1,0 +1,202 @@
+# pytest-auto-api 单接口 YAML 脚本模板。
+#
+# 使用前请先确认：
+# 1. `platform_name`、`url_prefix`、`dir_platform`、`module` 和 `function`。
+# 2. 只保留符合真实接口约束的片段。
+# 3. 写入最终 YAML 前删除不适用的占位示例。
+
+# @Time : {YYYY-MM-DD}
+# @Author : {author}
+# @File : {dir_platform}_{module}_{function}.yaml
+
+case_common:
+  allureEpic: "{platform_name}接口"
+  allureFeature: "{module_name}"
+  allureStory: "{function_name}"
+
+# 必出：正向用例。
+{dir_platform}_{module}_{function}_01:
+  host: ${{host()}}
+  url: {url_prefix}/{module_path}/{function_path}
+  method: POST
+  detail: "正向-正常请求"
+  headers:
+    Content-Type: application/json
+    token: $cache{login_token_admin}
+  requestType: json
+  is_run: true
+  data:
+    field1: "value1"
+  dependence_case: false
+  assert:
+    code:
+      jsonpath: $.code
+      type: ==
+      value: "0"
+      AssertType:
+
+# 可选：分页边界片段。仅 page/list/query 类接口且包含 current/size 参数时保留。
+{dir_platform}_{module}_{function}_02:
+  base: {dir_platform}_{module}_{function}_01
+  detail: "边界值-分页size最小有效值"
+  data:
+    current: 1
+    size: 1
+  assert:
+    code:
+      jsonpath: $.code
+      type: ==
+      value: "0"
+      AssertType:
+
+{dir_platform}_{module}_{function}_03:
+  base: {dir_platform}_{module}_{function}_01
+  detail: "边界值-分页current最小有效值"
+  data:
+    current: 1
+  assert:
+    code:
+      jsonpath: $.code
+      type: ==
+      value: "0"
+      AssertType:
+
+# 可选：业务边界片段。仅接口明确最小值、最大值、长度或格式限制时保留。
+{dir_platform}_{module}_{function}_04:
+  base: {dir_platform}_{module}_{function}_01
+  detail: "边界值-业务参数最小有效值"
+  data:
+    field2: 1
+  assert:
+    code:
+      jsonpath: $.code
+      type: ==
+      value: "0"
+      AssertType:
+
+{dir_platform}_{module}_{function}_error_01:
+  base: {dir_platform}_{module}_{function}_01
+  detail: "异常-业务参数小于最小值"
+  data:
+    field2: 0
+  assert:
+    code:
+      jsonpath: $.code
+      type: "!="
+      value: "0"
+      AssertType:
+    msg:
+      jsonpath: $.msg
+      type: contains
+      value: "最小值"
+      AssertType:
+      # TODO: 人工确认 - 根据真实接口错误文案调整
+
+# 可选：必填、类型、枚举和鉴权异常片段。
+{dir_platform}_{module}_{function}_error_02:
+  base: {dir_platform}_{module}_{function}_01
+  detail: "异常-必填参数为null"
+  data:
+    field1: null
+  assert:
+    code:
+      jsonpath: $.code
+      type: "!="
+      value: "0"
+      AssertType:
+    msg:
+      jsonpath: $.msg
+      type: contains
+      value: "不能为空"
+      AssertType:
+      # TODO: 人工确认 - 根据真实接口错误文案调整
+
+{dir_platform}_{module}_{function}_error_03:
+  base: {dir_platform}_{module}_{function}_01
+  detail: "异常-必填参数为空字符串"
+  data:
+    field1: ""
+  assert:
+    code:
+      jsonpath: $.code
+      type: "!="
+      value: "0"
+      AssertType:
+    msg:
+      jsonpath: $.msg
+      type: contains
+      value: "不能为空"
+      AssertType:
+      # TODO: 人工确认 - 根据真实接口错误文案调整
+
+{dir_platform}_{module}_{function}_error_04:
+  base: {dir_platform}_{module}_{function}_01
+  detail: "异常-字符串字段传数字"
+  data:
+    field1: 123
+  assert:
+    code:
+      jsonpath: $.code
+      type: "!="
+      value: "0"
+      AssertType:
+    msg:
+      jsonpath: $.msg
+      type: contains
+      value: "参数异常"
+      AssertType:
+      # TODO: 人工确认 - 根据真实接口错误文案调整
+
+{dir_platform}_{module}_{function}_error_05:
+  base: {dir_platform}_{module}_{function}_01
+  detail: "异常-不存在的枚举值"
+  data:
+    status: 999
+  assert:
+    code:
+      jsonpath: $.code
+      type: "!="
+      value: "0"
+      AssertType:
+    msg:
+      jsonpath: $.msg
+      type: contains
+      value: "参数异常"
+      AssertType:
+      # TODO: 人工确认 - 根据真实接口错误文案调整
+
+{dir_platform}_{module}_{function}_error_06:
+  base: {dir_platform}_{module}_{function}_01
+  detail: "异常-不存在的关联数据ID"
+  data:
+    customerId: 999999
+  assert:
+    code:
+      jsonpath: $.code
+      type: "!="
+      value: "0"
+      AssertType:
+    msg:
+      jsonpath: $.msg
+      type: contains
+      value: "不存在"
+      AssertType:
+      # TODO: 人工确认 - 根据真实接口错误文案调整
+
+{dir_platform}_{module}_{function}_error_07:
+  base: {dir_platform}_{module}_{function}_01
+  detail: "异常-token缺失"
+  headers:
+    token: ""
+  assert:
+    code:
+      jsonpath: $.code
+      type: "!="
+      value: "0"
+      AssertType:
+    msg:
+      jsonpath: $.msg
+      type: contains
+      value: "Token"
+      AssertType:
+      # TODO: 人工确认 - 根据真实接口错误文案调整

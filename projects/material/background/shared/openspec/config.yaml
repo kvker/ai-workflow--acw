@@ -1,0 +1,31 @@
+# Canonical OpenSpec config for product and spec changes.
+# Repository context:
+# - This repo is the AI material library for governance, entry, skills, and background knowledge
+# - Business code lives in the workspace repos/ directory and is not maintained in this repo
+# - Do not treat repos/ source edits as material-library edits unless the user explicitly wants cross-repo work
+# - Recommended reading order for new sessions: root AGENTS.md -> the AGENTS.md of the relevant directory
+# Repository-specific OpenSpec conventions:
+# - New active changes live under tmp/pm/openspec/changes/{domain}/{change-id}/
+# - New archived summaries live under tmp/pm/openspec/changes/{domain}/archive/{change-id}/
+# - background/ no longer keeps openspec/specs/ directories
+# - Spec delta files stay under tmp/pm/openspec/changes/{domain}/{change-id}/
+# - This config file is the canonical shared OpenSpec config entry
+# - Change domains inherit the QT-DOC business-line pattern, but use five domains in this repo:
+#   - business: 业务管理、订单、合同、客户、经营流程
+#   - finance: 财务、结算、开票、成本、收付款
+#   - asset: 资产、设备、仓储、物料、档案、配件
+#   - delivery: 交付、进退场、物流、调度、服务履约
+#   - platform: 平台级能力、系统设置、权限、组件、帮助中心、基础设施能力
+# - New change ids inherit QT-DOC naming style:
+#   - format: YYYY-MM-DD-动作-功能
+#   - examples: 2026-04-17-新增-IT需求提报, 2026-04-17-优化-资料下载搜索
+#   - forbidden: English-only slug, missing date, YYYYMMDD date format, platform-prefixed path naming
+# background conventions:
+# - Shared OpenSpec knowledge is organized under background/shared/openspec/
+# - Shared OpenSpec knowledge stays under background/shared/openspec/
+# - Project-specific knowledge should prefer namespaced subdirectories such as */huangfengge/
+# Working conventions:
+# - OpenSpec change proposals, design notes, tasks, explore summaries, and archive summaries should primarily be written in Chinese
+# - Keep code identifiers, file paths, commands, API names, and other technical literals in their original form when needed
+# - Work conclusions should be written back to the relevant tmp/pm/ artifacts
+schema: spec-driven

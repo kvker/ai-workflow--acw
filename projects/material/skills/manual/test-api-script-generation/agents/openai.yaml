@@ -1,0 +1,4 @@
+interface:
+  display_name: "单接口脚本生成"
+  short_description: "根据 curl、录制接口 JSON 或接口文档生成单接口 YAML。"
+  default_prompt: "使用 $test-api-script-generation 根据真实 curl、录制接口 JSON 单条 request、接口文档或 接口文档平台 接口信息生成 pytest-auto-api 单接口 YAML 脚本。"

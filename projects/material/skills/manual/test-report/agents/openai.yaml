@@ -1,0 +1,4 @@
+interface:
+  display_name: "测试报告生成"
+  short_description: "根据 PRD、测试结果和缺陷数据生成 QA 测试报告。"
+  default_prompt: "使用 $test-report 根据 PRD/需求文档、测试用例执行结果、缺陷列表和可选 QA 阶段产物生成结构化 QA 测试报告。"

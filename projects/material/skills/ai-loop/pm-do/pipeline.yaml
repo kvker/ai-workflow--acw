@@ -1,0 +1,36 @@
+node: prd
+action: do
+skill_id: pm-do
+audit_wrapper: scripts/write_audit.py
+handoff:
+  json: artifacts/prd-handoff.json
+  md: artifacts/prd-handoff.md
+inputs:
+  - 任务上下文：task_id、skill_run_id、node_id、skill_id
+  - 任务标题、描述、领域、等级
+steps:
+  - id: prd
+    skill: ai-loop-author-prd
+    kind: skill
+    blocking: true
+  - id: verification-class
+    skill: ai-loop-check-verification-class
+    kind: skill
+    blocking: true
+    args:
+      mode: prd
+  - id: entry-point
+    skill: ai-loop-check-entry-point
+    kind: skill
+    blocking: true
+    args:
+      mode: prd
+  - id: write-handoff
+    skill: ai-loop-write-handoff
+    kind: skill
+    blocking: true
+aggregate:
+  result: first-blocking-failure
+  error_code: from-step
+  artifacts:
+    - artifacts/prd.md

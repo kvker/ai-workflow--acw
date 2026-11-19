@@ -1,0 +1,25 @@
+# Business repositories are mounted here at runtime.
+/repos/*
+!/repos/AGENTS.md
+
+# Runtime scratch files.
+/tmp/*
+!/tmp/AGENTS.md
+
+# Local/editor noise.
+.DS_Store
+*.log
+
+# Runtime injected AI materials.
+.codex/agents/**
+!.codex/agents/.gitkeep
+.agents/skills/**
+!.agents/skills/.gitkeep
+background/*
+!background/AGENTS.md
+!background/raw/
+!background/raw/**
+conventions/*
+!conventions/AGENTS.md
+!conventions/shared/
+!conventions/shared/**

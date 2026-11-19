@@ -1,0 +1,17 @@
+{
+  "name": "ai-workflow-acw",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "pnpm@11.1.3",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "check": "pnpm -r --if-present run check",
+    "build": "pnpm -r --if-present run build",
+    "test": "pnpm -r --if-present run test",
+    "dev:ai": "pnpm --filter @ai-efficiency/service run dev",
+    "dev:flow": "pnpm --filter @ai-efficiency/flow-service run dev",
+    "dev:web": "pnpm --filter @ai-efficiency/web run dev"
+  }
+}

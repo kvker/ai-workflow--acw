@@ -1,0 +1,4 @@
+interface:
+  display_name: "变更影响评估"
+  short_description: "用于评估变更的影响范围、回归范围和交付风险。"
+  default_prompt: "使用 $change-risk-assess 分析本次需求或改动的影响范围、回归范围和主要风险。"
