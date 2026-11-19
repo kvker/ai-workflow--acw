@@ -184,6 +184,20 @@
     font-weight: 650;
   }
   .small-head .muted { color: var(--dim); font-weight: 400; font-size: 10px; }
+  .cordis-note {
+    margin-top: 7px;
+    padding: 4px 7px;
+    border: 1px solid rgba(11,111,143,.22);
+    border-radius: 7px;
+    background: #f1fbfd;
+    color: var(--archive);
+    font-size: 9.5px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+  }
+  .cordis-note::before { content: "⬡"; font-size: 11px; }
   .nodes { display: flex; align-items: stretch; gap: 6px; margin-top: 8px; }
   .node {
     position: relative;
@@ -324,11 +338,13 @@
   .side-card.hard { border-color: rgba(31,111,235,.22); }
   .side-card.soft { border-color: rgba(109,63,209,.22); }
   .side-card.llm { border-color: rgba(109,63,209,.18); }
+  .side-card.cordis { border-color: rgba(11,111,143,.22); }
   .side-card.log { border-color: rgba(15,122,79,.18); }
   .side-card .icon { font-size: 13px; }
   .side-card.hard h3 { color: var(--hard); }
   .side-card.soft h3 { color: var(--soft); }
   .side-card.llm h3 { color: var(--soft); }
+  .side-card.cordis h3 { color: var(--archive); }
   .side-card.log h3 { color: var(--log); }
 
 
@@ -466,7 +482,7 @@
   <div>
     <div class="eyebrow">Architecture review · 2026-11-19</div>
     <h1>流程架构总览</h1>
-    <p class="sub">大环 TaskWorker · 小环 FlowRunner · Cordis 节点插件 · Log-only</p>
+    <p class="sub">大环 TaskWorker · 小环 FlowRunner · Cordis IPO 插件 · Log-only</p>
   </div>
   <div class="legend">
     <span class="chip hard">硬拦截 · 代码</span>
@@ -502,6 +518,9 @@
           <span class="loop-kicker small">小环</span>
           FlowRunner
           <span class="muted">node / action 循环</span>
+        </div>
+        <div class="cordis-note" data-detail="cordis" title="双击查看 Cordis 插件">
+          in / do / out 由 Cordis 插件实现 · SkillRegistry 解析
         </div>
         <div class="nodes">
           <div class="node" data-detail="node-prd" title="双击查看 prd 节点">
@@ -574,6 +593,10 @@
     <div class="side-card llm" data-detail="llm" title="双击查看 LLM">
       <h3><span class="icon">◇</span> LLM</h3>
       <p>生成节点产物、判断内容。</p>
+    </div>
+    <div class="side-card cordis" data-detail="cordis" title="双击查看 Cordis 插件">
+      <h3><span class="icon">⬡</span> Cordis 插件</h3>
+      <p>节点的 in / do / out 由 Cordis 插件实现；引擎只调用 SkillRegistry。</p>
     </div>
     <div class="side-card log" data-detail="log" title="双击查看日志">
       <h3><span class="icon">≡</span> Log-only</h3>
@@ -814,6 +837,21 @@ intent.judge({ input, questions, maxInputTokens: 32000 })</div>
       <li>Intent 超出 32K 时仍由 LLM 判断。</li>
       <li>LLM 失败 / JSON 非法 → fail-closed，rework 或 human_needed。</li>
     </ul>
+  `,
+
+  "cordis": `
+    <div class="detail-kicker">Plugin runtime</div>
+    <h2>Cordis 插件</h2>
+    <p>节点的 in / do / out 不是引擎里的硬编码分支，而是 Cordis 插件 handler。</p>
+    <div class="flow"><span>WorkflowEngine.step</span><i>→</i><span>SkillRegistry</span><i>→</i><span>节点插件</span><i>→</i><span>in / do / out</span></div>
+    <h3>插件职责</h3>
+    <ul>
+      <li>每个节点的 in / do / out 由插件 handler 实现，通过 <b>SkillRegistry</b> 注册与解析。</li>
+      <li><b>Config</b>：节点参数、rubric、超时。</li>
+      <li><b>inject</b>：LLM、Intent（可选）、ArtifactStore、Logger。</li>
+      <li><b>effect</b>：释放插件持有的资源。</li>
+    </ul>
+    <div class="callout">Cordis 只接管 IPO handler 的生命周期；大环、小环和任务状态仍由 driver / engine 负责。</div>
   `,
 
   "log": `
