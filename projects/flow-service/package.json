@@ -13,9 +13,11 @@
     "start:prod": "NODE_ENV=production node dist/app.js",
     "dev": "tsx watch --clear-screen=false --ignore ./data app.ts",
     "test": "pnpm run typecheck && tsx --test --test-concurrency=2 test/*.test.ts",
-    "deploy:pm2": "pnpm --dir ../.. install --frozen-lockfile && pnpm run build && pm2 startOrReload ecosystem.config.cjs"
+    "deploy:pm2": "pnpm --dir ../.. install --frozen-lockfile && pnpm run build && pm2 startOrReload ecosystem.config.cjs",
+    "mock": "tsx src/runtime/mock.ts"
   },
   "dependencies": {
+    "cordis": "4.0.0-rc.13",
     "express": "^5.2.1"
   },
   "engines": {

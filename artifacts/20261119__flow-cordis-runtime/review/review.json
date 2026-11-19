@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-11-19T07:51:00Z",
+  "conclusion": "PASS",
+  "criteria": [
+    {
+      "id": "AC-1",
+      "description": "实现 `TaskWorker` / `FlowRunner` / 单步引擎，任务状态只在内存并打印 JSONL 日志。",
+      "status": "PASS",
+      "method": "源码审阅 + mock 运行日志检查",
+      "evidence": [
+        "projects/flow-service/src/runtime/taskWorker.ts：外层领取",
+        "projects/flow-service/src/runtime/flowRunner.ts：内层循环",
+        "projects/flow-service/src/runtime/engine.ts：单步状态机",
+        "projects/flow-service/src/runtime/mock.ts + logger.ts：JSONL 日志",
+        "mock 运行 135 行日志，包含 task.claim / node.enter / node.result / task.end"
+      ]
+    },
+    {
+      "id": "AC-2",
+      "description": "Cordis `SkillRegistry` 承载节点 `in/do/out` handler，引擎只依赖 `SkillRunner` 接口。",
+      "status": "PASS",
+      "method": "源码边界检查 + Cordis 清理用例",
+      "evidence": [
+        "projects/flow-service/src/runtime/cordisHost.ts：动态 import cordis，创建 Context 并装载节点插件",
+        "projects/flow-service/src/runtime/registry.ts：SkillRegistry + CordisSkillRunner",
+        "projects/flow-service/src/runtime/nodes.ts：每个节点插件注册 in/do/out，并用 ctx.effect 清理",
+        "grep 证明只有 cordisHost.ts 直接 import cordis；engine/flowRunner/taskWorker 不 import",
+        "test/runtime.test.ts 的 Cordis cleanup 用例通过"
+      ]
+    },
+    {
+      "id": "AC-3",
+      "description": "每个节点实现硬拦截（文件/格式）和软拦截（LLM 判断；可选 Intent 提效）。",
+      "status": "PASS",
+      "method": "源码审阅 + 硬/软拦截测试",
+      "evidence": [
+        "projects/flow-service/src/runtime/artifacts.ts：非空、Markdown 章节、JSON keys 硬拦截",
+        "projects/flow-service/src/runtime/gates.ts：LLM 软拦截；Intent 可选 hint，LLM 最终判定",
+        "projects/flow-service/src/runtime/nodes.ts：prd/development/testing 的 in/do/out",
+        "test/runtime.test.ts 的 soft rejection 与 hard gate 用例通过",
+        "mock 日志包含 artifact.soft.judge，且 prd/out intentUsed=true、testing/out intentUsed=false"
+      ]
+    },
+    {
+      "id": "AC-4",
+      "description": "实现 `archive` / `human_needed` 结束分支，以及 `resume(from, feedback)`。",
+      "status": "PASS",
+      "method": "源码审阅 + 失败上限/resume 测试",
+      "evidence": [
+        "projects/flow-service/src/runtime/engine.ts：testing/out 通过后 status=archive；失败上限写 human_needed；resume 重置计数与起点",
+        "projects/flow-service/src/runtime/mock.ts：confirmArchive 模拟人工确认",
+        "test/runtime.test.ts 的 failure limit + resume 用例通过",
+        "mock 日志：task-3 human.needed -> task.resume -> task.archived"
+      ]
+    },
+    {
+      "id": "AC-5",
+      "description": "`mock` 命令可运行，日志覆盖正常、软拦截 rework、失败上限 `human_needed` 与 resume。",
+      "status": "PASS",
+      "method": "运行 mock 命令并检查摘要日志",
+      "evidence": [
+        "pnpm --filter @ai-efficiency/flow-service run mock 退出码 0",
+        "mock.summary：task-1 archived/0、task-2 archived/1、task-3 archived/0",
+        "日志包含 artifact.soft.judge、human.needed、task.resume、task.archived",
+        "mock 日志 135 行，handoffs=35"
+      ]
+    },
+    {
+      "id": "AC-6",
+      "description": "`pnpm --filter @ai-efficiency/flow-service run check` 与 `test` 通过。",
+      "status": "PASS",
+      "method": "运行 typecheck 与测试",
+      "evidence": [
+        "pnpm --filter @ai-efficiency/flow-service run check 退出码 0",
+        "pnpm --filter @ai-efficiency/flow-service run test：tests 16 / pass 16 / fail 0",
+        "既有 HTTP/引擎测试与新增 runtime 测试同时通过"
+      ]
+    },
+    {
+      "id": "AC-7",
+      "description": "只修改当前元框架；外部工程 `current/ai-efficiency--acw` 保持无改动。",
+      "status": "PASS",
+      "method": "git status 检查",
+      "evidence": [
+        "当前元框架 git status 仅包含 projects/flow-service/runtime、test/runtime.test.ts、package.json、pnpm-lock.yaml、artifacts",
+        "git -C /Users/zweizhao/project/current/ai-efficiency--acw status --short 输出为空",
+        "未修改外部工程"
+      ]
+    }
+  ],
+  "unresolved": [],
+  "acceptance": null
+}

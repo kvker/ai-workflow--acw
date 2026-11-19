@@ -1,0 +1,117 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createRuntimeHarness, makeTask, type RuntimeHarness } from '../src/runtime/harness';
+
+async function withHarness(
+  options: Parameters<typeof createRuntimeHarness>[0],
+  run: (harness: RuntimeHarness) => Promise<void>,
+): Promise<void> {
+  const harness = await createRuntimeHarness(options);
+  try {
+    await run(harness);
+  } finally {
+    await harness.close();
+  }
+}
+
+test('normal task reaches archive and can be confirmed', async () => {
+  await withHarness({ tasks: [makeTask('task-1', '正常任务', '实现一个小功能。')] }, async (harness) => {
+    const processed = await harness.worker.runUntilIdle();
+    assert.equal(processed, 1);
+
+    const task = harness.engine.getTask('task-1');
+    assert.equal(task.status, 'archive');
+    assert.equal(task.failedCount, 0);
+    await harness.engine.confirmArchive('task-1');
+    assert.equal(harness.engine.getTask('task-1').status, 'archived');
+    assert.ok(harness.lines.some((line) => line.includes('"event":"node.result"')));
+    assert.ok(harness.lines.some((line) => line.includes('"event":"task.archive"')));
+  });
+});
+
+test('soft rejection reworks the same node and then passes', async () => {
+  await withHarness({
+    behavior: { reject: { 'task-2:prd/out': 1 } },
+    tasks: [makeTask('task-2', '软拦截任务', 'PRD 首次不合格，返工后通过。')],
+  }, async (harness) => {
+    await harness.worker.runUntilIdle();
+
+    const task = harness.engine.getTask('task-2');
+    assert.equal(task.status, 'archive');
+    assert.equal(task.failedCount, 1);
+    const prdOut = harness.engine.handoffs.filter((handoff) => handoff.nodeId === 'prd' && handoff.action === 'out');
+    assert.equal(prdOut.length, 2);
+    assert.equal(prdOut[0]?.result, 'rejected');
+    assert.equal(prdOut[1]?.result, 'passed');
+    assert.ok(harness.lines.some((line) => line.includes('"event":"artifact.soft.judge"')));
+  });
+});
+
+test('failure limit becomes human_needed and resume clears the counter', async () => {
+  await withHarness({
+    behavior: { reject: { 'task-3:testing/out': 3 } },
+    tasks: [makeTask('task-3', '失败上限任务', '测试报告连续被拒。')],
+  }, async (harness) => {
+    await harness.worker.runUntilIdle();
+
+    const blocked = harness.engine.getTask('task-3');
+    assert.equal(blocked.status, 'human_needed');
+    assert.equal(blocked.failedCount, 3);
+    assert.ok(harness.lines.some((line) => line.includes('"event":"human.needed"')));
+
+    await harness.engine.resume('task-3', {
+      from: 'testing/do',
+      feedback: 'fix the report',
+    });
+    const resumed = harness.engine.getTask('task-3');
+    assert.equal(resumed.status, 'pending');
+    assert.equal(resumed.failedCount, 0);
+    assert.equal(resumed.lastError, 'fix the report');
+    assert.equal(resumed.currentNodeId, 'testing');
+    assert.equal(resumed.currentAction, 'do');
+
+    await harness.worker.runUntilIdle();
+    assert.equal(harness.engine.getTask('task-3').status, 'archive');
+    assert.equal(harness.engine.getTask('task-3').failedCount, 0);
+  });
+});
+
+test('hard gate rejects an empty artifact before the soft gate', async () => {
+  await withHarness({
+    behavior: { emptyGenerate: { 'task-4:prd/do': 1 } },
+    tasks: [makeTask('task-4', '硬拦截任务', '首次 PRD 为空。')],
+  }, async (harness) => {
+    await harness.worker.runUntilIdle();
+
+    const task = harness.engine.getTask('task-4');
+    assert.equal(task.status, 'archive');
+    const prdOut = harness.engine.handoffs.filter((handoff) => handoff.nodeId === 'prd' && handoff.action === 'out');
+    assert.equal(prdOut.length, 2);
+    assert.equal(prdOut[0]?.result, 'rejected');
+    assert.ok(harness.lines.some((line) => line.includes('"event":"artifact.hard.failed"')));
+  });
+});
+
+test('Intent is optional and LLM remains the judge', async () => {
+  await withHarness({ tasks: [makeTask('task-5', 'Intent 可选', '验证 Intent 只作为提效。')] }, async (harness) => {
+    await harness.worker.runUntilIdle();
+
+    const prdOut = harness.engine.handoffs.find((handoff) => handoff.nodeId === 'prd' && handoff.action === 'out');
+    const testingOut = harness.engine.handoffs.find((handoff) => handoff.nodeId === 'testing' && handoff.action === 'out');
+    assert.equal(prdOut?.outputs.intentUsed, true);
+    assert.equal(testingOut?.outputs.intentUsed, false);
+    assert.equal(prdOut?.outputs.judge, 'llm');
+    assert.equal(testingOut?.outputs.judge, 'llm');
+  });
+});
+
+test('Cordis owns handler registration and cleanup', async () => {
+  const harness = await createRuntimeHarness({ tasks: [makeTask('task-6', 'Cordis', '验证 handler 生命周期。')] });
+  try {
+    assert.ok(harness.registry.names().length > 0);
+    await harness.close();
+    assert.equal(harness.registry.names().length, 0);
+  } finally {
+    await harness.close();
+  }
+});

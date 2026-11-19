@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "20261119__flow-cordis-runtime",
+  "flowLevel": "L2",
+  "status": "completed",
+  "outcome": null,
+  "createdAt": "2026-11-19T07:26:34Z",
+  "updatedAt": "2026-11-19T07:52:00Z",
+  "parentArtifactId": "20261119__cordis-integration-analysis",
+  "deliverables": [
+    {
+      "kind": "deliverable",
+      "path": "projects/flow-service/src/runtime/README.md",
+      "description": "log-only 架构运行时的说明、mock 命令与日志样例"
+    },
+    {
+      "kind": "deliverable",
+      "path": "projects/flow-service/src/runtime/mock.ts",
+      "description": "可执行的 mock 流程入口，打印 JSONL 日志证明流程可行"
+    }
+  ]
+}
