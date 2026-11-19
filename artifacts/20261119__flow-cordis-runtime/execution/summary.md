@@ -62,4 +62,4 @@ mock.summary：三个任务最终 archived，handoffs=35
 - 结构门禁：`node .agents/skills/an-review/scripts/review-task.mjs artifacts/20261119__flow-cordis-runtime` 退出码 0。
 - Review digest：`9f5b7e9d7e70e86b9a773dca9810a6efeaf5e1c6386b5516f5ba32f2080e04c2`。
 - Artifact 状态：`completed`，未归档。
-- mock 日志证据：`artifacts/20261119__flow-cordis-runtime/execution/mock.log`。
+- mock 日志证据：`artifacts/20261119__flow-cordis-runtime/execution/mock.jsonl`。

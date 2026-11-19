@@ -1,0 +1,135 @@
+$ tsx src/runtime/mock.ts
+{"ts":"2026-11-19T08:02:45.989Z","event":"task.created","taskId":"task-1","title":"正常任务"}
+{"ts":"2026-11-19T08:02:45.989Z","event":"task.created","taskId":"task-2","title":"软拦截返工任务"}
+{"ts":"2026-11-19T08:02:45.990Z","event":"task.created","taskId":"task-3","title":"失败上限任务"}
+{"ts":"2026-11-19T08:02:45.990Z","event":"task.claim","taskId":"task-1","title":"正常任务"}
+{"ts":"2026-11-19T08:02:45.990Z","event":"node.enter","taskId":"task-1","node":"prd","action":"in","failedCount":0}
+{"ts":"2026-11-19T08:02:45.990Z","event":"artifact.intent.hint","taskId":"task-1","node":"prd","action":"in","tokens":6}
+{"ts":"2026-11-19T08:02:45.990Z","event":"artifact.soft.judge","taskId":"task-1","node":"prd","action":"in","judge":"llm","intentUsed":true,"tokens":6,"passed":true,"needsHuman":false,"reasons":[]}
+{"ts":"2026-11-19T08:02:45.990Z","event":"node.result","taskId":"task-1","node":"prd","action":"in","result":"passed","summary":"requirement accepted"}
+{"ts":"2026-11-19T08:02:45.990Z","event":"node.enter","taskId":"task-1","node":"prd","action":"do","failedCount":0}
+{"ts":"2026-11-19T08:02:45.990Z","event":"artifact.write","taskId":"task-1","node":"prd","path":"artifacts/prd.md","chars":96}
+{"ts":"2026-11-19T08:02:45.990Z","event":"node.result","taskId":"task-1","node":"prd","action":"do","result":"passed","summary":"generated artifacts/prd.md"}
+{"ts":"2026-11-19T08:02:45.990Z","event":"node.enter","taskId":"task-1","node":"prd","action":"out","failedCount":0}
+{"ts":"2026-11-19T08:02:45.990Z","event":"artifact.intent.hint","taskId":"task-1","node":"prd","action":"out","tokens":48}
+{"ts":"2026-11-19T08:02:45.990Z","event":"artifact.soft.judge","taskId":"task-1","node":"prd","action":"out","judge":"llm","intentUsed":true,"tokens":48,"passed":true,"needsHuman":false,"reasons":[]}
+{"ts":"2026-11-19T08:02:45.990Z","event":"node.result","taskId":"task-1","node":"prd","action":"out","result":"passed","summary":"prd/out passed"}
+{"ts":"2026-11-19T08:02:45.990Z","event":"node.enter","taskId":"task-1","node":"development","action":"in","failedCount":0}
+{"ts":"2026-11-19T08:02:45.990Z","event":"node.result","taskId":"task-1","node":"development","action":"in","result":"passed","summary":"upstream artifacts ready for development"}
+{"ts":"2026-11-19T08:02:45.990Z","event":"node.enter","taskId":"task-1","node":"development","action":"do","failedCount":0}
+{"ts":"2026-11-19T08:02:45.990Z","event":"artifact.write","taskId":"task-1","node":"development","path":"artifacts/development-handoff.json","chars":115}
+{"ts":"2026-11-19T08:02:45.990Z","event":"node.result","taskId":"task-1","node":"development","action":"do","result":"passed","summary":"generated artifacts/development-handoff.json"}
+{"ts":"2026-11-19T08:02:45.990Z","event":"node.enter","taskId":"task-1","node":"development","action":"out","failedCount":0}
+{"ts":"2026-11-19T08:02:45.990Z","event":"artifact.intent.hint","taskId":"task-1","node":"development","action":"out","tokens":58}
+{"ts":"2026-11-19T08:02:45.990Z","event":"artifact.soft.judge","taskId":"task-1","node":"development","action":"out","judge":"llm","intentUsed":true,"tokens":58,"passed":true,"needsHuman":false,"reasons":[]}
+{"ts":"2026-11-19T08:02:45.990Z","event":"node.result","taskId":"task-1","node":"development","action":"out","result":"passed","summary":"development/out passed"}
+{"ts":"2026-11-19T08:02:45.990Z","event":"node.enter","taskId":"task-1","node":"testing","action":"in","failedCount":0}
+{"ts":"2026-11-19T08:02:45.990Z","event":"node.result","taskId":"task-1","node":"testing","action":"in","result":"passed","summary":"upstream artifacts ready for testing"}
+{"ts":"2026-11-19T08:02:45.990Z","event":"node.enter","taskId":"task-1","node":"testing","action":"do","failedCount":0}
+{"ts":"2026-11-19T08:02:45.990Z","event":"artifact.write","taskId":"task-1","node":"testing","path":"artifacts/testing-report.md","chars":78}
+{"ts":"2026-11-19T08:02:45.990Z","event":"node.result","taskId":"task-1","node":"testing","action":"do","result":"passed","summary":"generated artifacts/testing-report.md"}
+{"ts":"2026-11-19T08:02:45.990Z","event":"node.enter","taskId":"task-1","node":"testing","action":"out","failedCount":0}
+{"ts":"2026-11-19T08:02:45.990Z","event":"artifact.soft.judge","taskId":"task-1","node":"testing","action":"out","judge":"llm","intentUsed":false,"tokens":39,"passed":true,"needsHuman":false,"reasons":[]}
+{"ts":"2026-11-19T08:02:45.990Z","event":"node.result","taskId":"task-1","node":"testing","action":"out","result":"passed","summary":"testing/out passed"}
+{"ts":"2026-11-19T08:02:45.990Z","event":"task.archive","taskId":"task-1"}
+{"ts":"2026-11-19T08:02:45.990Z","event":"task.end","taskId":"task-1","status":"archive","failedCount":0,"lastError":null}
+{"ts":"2026-11-19T08:02:45.990Z","event":"task.claim","taskId":"task-2","title":"软拦截返工任务"}
+{"ts":"2026-11-19T08:02:45.990Z","event":"node.enter","taskId":"task-2","node":"prd","action":"in","failedCount":0}
+{"ts":"2026-11-19T08:02:45.990Z","event":"artifact.intent.hint","taskId":"task-2","node":"prd","action":"in","tokens":10}
+{"ts":"2026-11-19T08:02:45.990Z","event":"artifact.soft.judge","taskId":"task-2","node":"prd","action":"in","judge":"llm","intentUsed":true,"tokens":10,"passed":true,"needsHuman":false,"reasons":[]}
+{"ts":"2026-11-19T08:02:45.990Z","event":"node.result","taskId":"task-2","node":"prd","action":"in","result":"passed","summary":"requirement accepted"}
+{"ts":"2026-11-19T08:02:45.990Z","event":"node.enter","taskId":"task-2","node":"prd","action":"do","failedCount":0}
+{"ts":"2026-11-19T08:02:45.990Z","event":"artifact.write","taskId":"task-2","node":"prd","path":"artifacts/prd.md","chars":106}
+{"ts":"2026-11-19T08:02:45.990Z","event":"node.result","taskId":"task-2","node":"prd","action":"do","result":"passed","summary":"generated artifacts/prd.md"}
+{"ts":"2026-11-19T08:02:45.990Z","event":"node.enter","taskId":"task-2","node":"prd","action":"out","failedCount":0}
+{"ts":"2026-11-19T08:02:45.990Z","event":"artifact.intent.hint","taskId":"task-2","node":"prd","action":"out","tokens":53}
+{"ts":"2026-11-19T08:02:45.990Z","event":"artifact.soft.judge","taskId":"task-2","node":"prd","action":"out","judge":"llm","intentUsed":true,"tokens":53,"passed":false,"needsHuman":false,"reasons":["mock LLM rejected prd/out"]}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.result","taskId":"task-2","node":"prd","action":"out","result":"rejected","summary":"mock LLM rejected prd/out"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.enter","taskId":"task-2","node":"prd","action":"do","failedCount":1}
+{"ts":"2026-11-19T08:02:45.991Z","event":"artifact.write","taskId":"task-2","node":"prd","path":"artifacts/prd.md","chars":106}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.result","taskId":"task-2","node":"prd","action":"do","result":"passed","summary":"generated artifacts/prd.md"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.enter","taskId":"task-2","node":"prd","action":"out","failedCount":1}
+{"ts":"2026-11-19T08:02:45.991Z","event":"artifact.intent.hint","taskId":"task-2","node":"prd","action":"out","tokens":53}
+{"ts":"2026-11-19T08:02:45.991Z","event":"artifact.soft.judge","taskId":"task-2","node":"prd","action":"out","judge":"llm","intentUsed":true,"tokens":53,"passed":true,"needsHuman":false,"reasons":[]}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.result","taskId":"task-2","node":"prd","action":"out","result":"passed","summary":"prd/out passed"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.enter","taskId":"task-2","node":"development","action":"in","failedCount":1}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.result","taskId":"task-2","node":"development","action":"in","result":"passed","summary":"upstream artifacts ready for development"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.enter","taskId":"task-2","node":"development","action":"do","failedCount":1}
+{"ts":"2026-11-19T08:02:45.991Z","event":"artifact.write","taskId":"task-2","node":"development","path":"artifacts/development-handoff.json","chars":118}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.result","taskId":"task-2","node":"development","action":"do","result":"passed","summary":"generated artifacts/development-handoff.json"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.enter","taskId":"task-2","node":"development","action":"out","failedCount":1}
+{"ts":"2026-11-19T08:02:45.991Z","event":"artifact.intent.hint","taskId":"task-2","node":"development","action":"out","tokens":59}
+{"ts":"2026-11-19T08:02:45.991Z","event":"artifact.soft.judge","taskId":"task-2","node":"development","action":"out","judge":"llm","intentUsed":true,"tokens":59,"passed":true,"needsHuman":false,"reasons":[]}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.result","taskId":"task-2","node":"development","action":"out","result":"passed","summary":"development/out passed"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.enter","taskId":"task-2","node":"testing","action":"in","failedCount":1}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.result","taskId":"task-2","node":"testing","action":"in","result":"passed","summary":"upstream artifacts ready for testing"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.enter","taskId":"task-2","node":"testing","action":"do","failedCount":1}
+{"ts":"2026-11-19T08:02:45.991Z","event":"artifact.write","taskId":"task-2","node":"testing","path":"artifacts/testing-report.md","chars":81}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.result","taskId":"task-2","node":"testing","action":"do","result":"passed","summary":"generated artifacts/testing-report.md"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.enter","taskId":"task-2","node":"testing","action":"out","failedCount":1}
+{"ts":"2026-11-19T08:02:45.991Z","event":"artifact.soft.judge","taskId":"task-2","node":"testing","action":"out","judge":"llm","intentUsed":false,"tokens":41,"passed":true,"needsHuman":false,"reasons":[]}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.result","taskId":"task-2","node":"testing","action":"out","result":"passed","summary":"testing/out passed"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"task.archive","taskId":"task-2"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"task.end","taskId":"task-2","status":"archive","failedCount":1,"lastError":"mock LLM rejected prd/out"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"task.claim","taskId":"task-3","title":"失败上限任务"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.enter","taskId":"task-3","node":"prd","action":"in","failedCount":0}
+{"ts":"2026-11-19T08:02:45.991Z","event":"artifact.intent.hint","taskId":"task-3","node":"prd","action":"in","tokens":13}
+{"ts":"2026-11-19T08:02:45.991Z","event":"artifact.soft.judge","taskId":"task-3","node":"prd","action":"in","judge":"llm","intentUsed":true,"tokens":13,"passed":true,"needsHuman":false,"reasons":[]}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.result","taskId":"task-3","node":"prd","action":"in","result":"passed","summary":"requirement accepted"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.enter","taskId":"task-3","node":"prd","action":"do","failedCount":0}
+{"ts":"2026-11-19T08:02:45.991Z","event":"artifact.write","taskId":"task-3","node":"prd","path":"artifacts/prd.md","chars":111}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.result","taskId":"task-3","node":"prd","action":"do","result":"passed","summary":"generated artifacts/prd.md"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.enter","taskId":"task-3","node":"prd","action":"out","failedCount":0}
+{"ts":"2026-11-19T08:02:45.991Z","event":"artifact.intent.hint","taskId":"task-3","node":"prd","action":"out","tokens":56}
+{"ts":"2026-11-19T08:02:45.991Z","event":"artifact.soft.judge","taskId":"task-3","node":"prd","action":"out","judge":"llm","intentUsed":true,"tokens":56,"passed":true,"needsHuman":false,"reasons":[]}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.result","taskId":"task-3","node":"prd","action":"out","result":"passed","summary":"prd/out passed"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.enter","taskId":"task-3","node":"development","action":"in","failedCount":0}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.result","taskId":"task-3","node":"development","action":"in","result":"passed","summary":"upstream artifacts ready for development"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.enter","taskId":"task-3","node":"development","action":"do","failedCount":0}
+{"ts":"2026-11-19T08:02:45.991Z","event":"artifact.write","taskId":"task-3","node":"development","path":"artifacts/development-handoff.json","chars":117}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.result","taskId":"task-3","node":"development","action":"do","result":"passed","summary":"generated artifacts/development-handoff.json"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.enter","taskId":"task-3","node":"development","action":"out","failedCount":0}
+{"ts":"2026-11-19T08:02:45.991Z","event":"artifact.intent.hint","taskId":"task-3","node":"development","action":"out","tokens":59}
+{"ts":"2026-11-19T08:02:45.991Z","event":"artifact.soft.judge","taskId":"task-3","node":"development","action":"out","judge":"llm","intentUsed":true,"tokens":59,"passed":true,"needsHuman":false,"reasons":[]}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.result","taskId":"task-3","node":"development","action":"out","result":"passed","summary":"development/out passed"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.enter","taskId":"task-3","node":"testing","action":"in","failedCount":0}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.result","taskId":"task-3","node":"testing","action":"in","result":"passed","summary":"upstream artifacts ready for testing"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.enter","taskId":"task-3","node":"testing","action":"do","failedCount":0}
+{"ts":"2026-11-19T08:02:45.991Z","event":"artifact.write","taskId":"task-3","node":"testing","path":"artifacts/testing-report.md","chars":80}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.result","taskId":"task-3","node":"testing","action":"do","result":"passed","summary":"generated artifacts/testing-report.md"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.enter","taskId":"task-3","node":"testing","action":"out","failedCount":0}
+{"ts":"2026-11-19T08:02:45.991Z","event":"artifact.soft.judge","taskId":"task-3","node":"testing","action":"out","judge":"llm","intentUsed":false,"tokens":40,"passed":false,"needsHuman":false,"reasons":["mock LLM rejected testing/out"]}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.result","taskId":"task-3","node":"testing","action":"out","result":"rejected","summary":"mock LLM rejected testing/out"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.enter","taskId":"task-3","node":"testing","action":"do","failedCount":1}
+{"ts":"2026-11-19T08:02:45.991Z","event":"artifact.write","taskId":"task-3","node":"testing","path":"artifacts/testing-report.md","chars":80}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.result","taskId":"task-3","node":"testing","action":"do","result":"passed","summary":"generated artifacts/testing-report.md"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.enter","taskId":"task-3","node":"testing","action":"out","failedCount":1}
+{"ts":"2026-11-19T08:02:45.991Z","event":"artifact.soft.judge","taskId":"task-3","node":"testing","action":"out","judge":"llm","intentUsed":false,"tokens":40,"passed":false,"needsHuman":false,"reasons":["mock LLM rejected testing/out"]}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.result","taskId":"task-3","node":"testing","action":"out","result":"rejected","summary":"mock LLM rejected testing/out"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.enter","taskId":"task-3","node":"testing","action":"do","failedCount":2}
+{"ts":"2026-11-19T08:02:45.991Z","event":"artifact.write","taskId":"task-3","node":"testing","path":"artifacts/testing-report.md","chars":80}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.result","taskId":"task-3","node":"testing","action":"do","result":"passed","summary":"generated artifacts/testing-report.md"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.enter","taskId":"task-3","node":"testing","action":"out","failedCount":2}
+{"ts":"2026-11-19T08:02:45.991Z","event":"artifact.soft.judge","taskId":"task-3","node":"testing","action":"out","judge":"llm","intentUsed":false,"tokens":40,"passed":false,"needsHuman":false,"reasons":["mock LLM rejected testing/out"]}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.result","taskId":"task-3","node":"testing","action":"out","result":"rejected","summary":"mock LLM rejected testing/out"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"human.needed","taskId":"task-3","reason":"failure limit reached","failedCount":3,"lastError":"mock LLM rejected testing/out"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"task.end","taskId":"task-3","status":"human_needed","failedCount":3,"lastError":"mock LLM rejected testing/out"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"mock.worker.done","processed":3}
+{"ts":"2026-11-19T08:02:45.991Z","event":"mock.task.state","taskId":"task-1","status":"archive","failedCount":0,"lastError":null}
+{"ts":"2026-11-19T08:02:45.991Z","event":"mock.task.state","taskId":"task-2","status":"archive","failedCount":1,"lastError":"mock LLM rejected prd/out"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"mock.task.state","taskId":"task-3","status":"human_needed","failedCount":3,"lastError":"mock LLM rejected testing/out"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"task.archived","taskId":"task-1"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"task.archived","taskId":"task-2"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"mock.human.required","taskId":"task-3","status":"human_needed","lastError":"mock LLM rejected testing/out"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"task.resume","taskId":"task-3","from":"testing/do","feedback":"fix the test report and rerun testing"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"task.claim","taskId":"task-3","title":"失败上限任务"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.enter","taskId":"task-3","node":"testing","action":"do","failedCount":0}
+{"ts":"2026-11-19T08:02:45.991Z","event":"artifact.write","taskId":"task-3","node":"testing","path":"artifacts/testing-report.md","chars":80}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.result","taskId":"task-3","node":"testing","action":"do","result":"passed","summary":"generated artifacts/testing-report.md"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.enter","taskId":"task-3","node":"testing","action":"out","failedCount":0}
+{"ts":"2026-11-19T08:02:45.991Z","event":"artifact.soft.judge","taskId":"task-3","node":"testing","action":"out","judge":"llm","intentUsed":false,"tokens":40,"passed":true,"needsHuman":false,"reasons":[]}
+{"ts":"2026-11-19T08:02:45.991Z","event":"node.result","taskId":"task-3","node":"testing","action":"out","result":"passed","summary":"testing/out passed"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"task.archive","taskId":"task-3"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"task.end","taskId":"task-3","status":"archive","failedCount":0,"lastError":"fix the test report and rerun testing"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"task.archived","taskId":"task-3"}
+{"ts":"2026-11-19T08:02:45.991Z","event":"mock.summary","tasks":[{"id":"task-1","status":"archived","failedCount":0},{"id":"task-2","status":"archived","failedCount":1},{"id":"task-3","status":"archived","failedCount":0}],"handoffs":35}
