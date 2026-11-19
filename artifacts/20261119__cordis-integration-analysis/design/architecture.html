@@ -1,0 +1,883 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>流程架构 · Log-only · Cordis</title>
+<style>
+  :root {
+    --bg: #f4f7fc;
+    --panel: #ffffff;
+    --panel-2: #f8fafd;
+    --line: #dbe4f0;
+    --line-2: #c9d6e8;
+    --text: #14213d;
+    --muted: #566784;
+    --dim: #7b8aa3;
+    --hard: #1f6feb;
+    --soft: #6d3fd1;
+    --human: #a15c00;
+    --log: #0f7a4f;
+    --archive: #0b6f8f;
+    --danger: #c92a3d;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(1100px 700px at 18% 0%, #ffffff 0%, #f4f7fc 55%, #eef3fb 100%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .topbar {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 28px;
+    padding: 28px 34px 14px;
+  }
+  .eyebrow {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    letter-spacing: .16em;
+    color: var(--dim);
+    text-transform: uppercase;
+  }
+  h1 {
+    margin: 6px 0 5px;
+    font-size: 30px;
+    line-height: 1.1;
+    letter-spacing: -.03em;
+    font-weight: 750;
+  }
+  .sub { margin: 0; color: var(--muted); font-size: 13px; }
+  .legend { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; padding-top: 8px; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--line-2);
+    background: #fff;
+    color: var(--muted);
+    font-size: 10px;
+    white-space: nowrap;
+  }
+  .chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .chip.hard { color: var(--hard); border-color: rgba(31,111,235,.28); }
+  .chip.soft { color: var(--soft); border-color: rgba(109,63,209,.28); }
+  .chip.human { color: var(--human); border-color: rgba(161,92,0,.28); }
+  .chip.log { color: var(--log); border-color: rgba(15,122,79,.28); }
+
+  .hint {
+    margin: 0 34px 14px;
+    padding: 9px 12px;
+    border: 1px solid #d7e4f7;
+    border-radius: 10px;
+    color: var(--muted);
+    font-size: 11px;
+    background: #f1f7ff;
+  }
+  .hint b { color: var(--text); }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    gap: 18px;
+    padding: 0 34px 16px;
+    align-items: start;
+  }
+
+  .big-loop {
+    position: relative;
+    border: 1.5px solid #c9d8ec;
+    border-radius: 30px;
+    padding: 20px 20px 16px;
+    background: #f8fbff;
+    box-shadow: 0 12px 32px rgba(25,50,90,.06);
+  }
+  .big-loop::after {
+    content: "↺";
+    position: absolute;
+    right: 20px;
+    top: 8px;
+    font-size: 64px;
+    line-height: 1;
+    color: rgba(31,111,235,.06);
+    pointer-events: none;
+  }
+  .loop-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; }
+  .loop-kicker {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(31,111,235,.28);
+    background: #eaf3ff;
+    color: var(--hard);
+    font-size: 10px;
+    letter-spacing: .08em;
+  }
+  .loop-kicker.small {
+    border-color: rgba(109,63,209,.28);
+    background: #f2edff;
+    color: var(--soft);
+  }
+  .loop-head h2 { margin: 0; font-size: 18px; letter-spacing: -.01em; }
+  .loop-note { color: var(--dim); font-size: 11px; }
+
+  .big-grid {
+    display: grid;
+    grid-template-columns: 146px 22px minmax(520px, 1fr);
+    align-items: center;
+    gap: 8px;
+  }
+  .arrow { color: #9db0c9; text-align: center; font-size: 18px; }
+
+  .card {
+    position: relative;
+    min-height: 76px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(25,50,90,.04);
+    transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+  }
+  .card:hover, .node:hover, .side-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(31,111,235,.55);
+    box-shadow: 0 10px 24px rgba(25,50,90,.10);
+  }
+  .card-title { font-size: 13px; font-weight: 700; letter-spacing: -.01em; }
+  .card-sub { margin-top: 4px; color: var(--muted); font-size: 11px; }
+  .mini {
+    margin-top: 9px;
+    color: var(--dim);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 9.5px;
+    line-height: 1.5;
+  }
+  .claim { border-color: rgba(31,111,235,.32); }
+  .result { border-color: rgba(15,122,79,.28); }
+
+  .small-loop {
+    min-width: 520px;
+    padding: 11px 11px 9px;
+    border: 1px dashed #c9baf0;
+    border-radius: 20px;
+    background: #fbf9ff;
+  }
+  .small-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #51358f;
+    font-size: 12px;
+    font-weight: 650;
+  }
+  .small-head .muted { color: var(--dim); font-weight: 400; font-size: 10px; }
+  .nodes { display: flex; align-items: stretch; gap: 6px; margin-top: 8px; }
+  .node {
+    position: relative;
+    flex: 1;
+    min-width: 104px;
+    padding: 9px 8px 8px;
+    border: 1px solid #d7e1ef;
+    border-radius: 12px;
+    background: #fff;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(25,50,90,.03);
+    transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+  }
+  .node::before {
+    content: "";
+    position: absolute;
+    left: 9px;
+    right: 9px;
+    top: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--soft);
+  }
+  .node.archive::before { background: var(--archive); }
+  .node-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 750;
+  }
+  .node-title small { color: var(--dim); font-size: 9px; font-weight: 400; }
+  .node-art {
+    margin-top: 6px;
+    color: var(--dim);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 8.5px;
+    line-height: 1.45;
+    word-break: break-all;
+  }
+  .node-flow { margin-top: 7px; color: var(--muted); font-size: 9.5px; letter-spacing: .02em; }
+  .node-badges { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 3px; }
+  .badge {
+    display: inline-flex;
+    padding: 1.5px 4.5px;
+    border: 1px solid;
+    border-radius: 999px;
+    font-size: 8px;
+    line-height: 1.3;
+    letter-spacing: .02em;
+  }
+  .badge.hard { color: var(--hard); border-color: rgba(31,111,235,.3); background: #eef5ff; }
+  .badge.soft { color: var(--soft); border-color: rgba(109,63,209,.3); background: #f5f0ff; }
+  .badge.human { color: var(--human); border-color: rgba(161,92,0,.3); background: #fff8ec; }
+  .badge.log { color: var(--log); border-color: rgba(15,122,79,.3); background: #effaf4; }
+  .node-arrow { align-self: center; color: #b6a3dc; font-size: 14px; }
+
+  .rework-line {
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px dashed #ded2f4;
+    color: #6546a8;
+    font-size: 9.5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .rework-line::before { content: "↺"; font-size: 12px; }
+
+  .loopback {
+    margin: 14px 2px 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+  .loopback b { color: var(--text); font-weight: 600; }
+  .loopback-line {
+    flex: 1;
+    height: 1px;
+    background: repeating-linear-gradient(90deg, #c3d0e2 0 6px, transparent 6px 12px);
+  }
+  .loopback .loop-mark { color: var(--hard); font-size: 15px; }
+
+  .branch-label {
+    margin: 4px 2px 6px;
+    color: var(--dim);
+    font-size: 9.5px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  .branch-label::before { content: "↳ "; color: var(--human); }
+
+  .branch-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
+    gap: 10px;
+    align-items: stretch;
+  }
+  .branch-or {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--dim);
+    font-size: 11px;
+  }
+  .archive-branch { border-color: rgba(11,111,143,.3); background: #f4fbfd; }
+  .archive-branch .branch-title { color: var(--archive); }
+  .human-needed {
+    border-color: rgba(161,92,0,.35);
+    background: #fffaf1;
+  }
+  .branch-title { display: flex; align-items: center; gap: 6px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .human-needed .branch-title { color: var(--human); }
+
+  .side { display: flex; flex-direction: column; gap: 10px; }
+  .side-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 2px 0 0;
+    grid-column: 1 / -1;
+  }
+  .side-card {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 13px;
+    background: #fff;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(25,50,90,.04);
+    transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+  }
+  .side-card h3 { margin: 0 0 5px; font-size: 12px; display: flex; align-items: center; gap: 6px; }
+  .side-card p { margin: 0; color: var(--muted); font-size: 10.5px; line-height: 1.55; }
+  .side-card.hard { border-color: rgba(31,111,235,.22); }
+  .side-card.soft { border-color: rgba(109,63,209,.22); }
+  .side-card.llm { border-color: rgba(109,63,209,.18); }
+  .side-card.log { border-color: rgba(15,122,79,.18); }
+  .side-card .icon { font-size: 13px; }
+  .side-card.hard h3 { color: var(--hard); }
+  .side-card.soft h3 { color: var(--soft); }
+  .side-card.llm h3 { color: var(--soft); }
+  .side-card.log h3 { color: var(--log); }
+
+
+  .modal[hidden] { display: none; }
+  .modal { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px; }
+  .modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(20,33,61,.35);
+    backdrop-filter: blur(5px);
+  }
+  .modal-panel {
+    position: relative;
+    width: min(940px, 96vw);
+    max-height: 86vh;
+    overflow: auto;
+    padding: 26px 28px 30px;
+    border: 1px solid var(--line-2);
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 30px 80px rgba(20,40,80,.22);
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  .modal-panel * { -webkit-user-select: text; user-select: text; }
+  .modal-close {
+    position: sticky;
+    top: 0;
+    float: right;
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--line-2);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .modal-close:hover { color: var(--hard); border-color: var(--hard); }
+  .detail-kicker {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 9px;
+    letter-spacing: .14em;
+    color: var(--dim);
+    text-transform: uppercase;
+  }
+  .modal h2 { margin: 4px 0 8px; font-size: 22px; letter-spacing: -.02em; }
+  .modal h3 { margin: 18px 0 7px; font-size: 13px; color: var(--text); }
+  .modal p, .modal li { color: var(--muted); font-size: 12px; line-height: 1.65; }
+  .modal ul { margin: 6px 0 0 18px; padding: 0; }
+  .modal li { margin: 3px 0; }
+  .modal li b { color: var(--text); }
+  .detail-table { width: 100%; border-collapse: collapse; margin: 8px 0 4px; font-size: 11.5px; }
+  .detail-table th, .detail-table td {
+    border-bottom: 1px solid #e4ebf5;
+    padding: 7px 8px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .detail-table th { color: var(--dim); font-weight: 600; font-size: 10px; }
+  .detail-table td { color: var(--muted); }
+  .detail-table td b { color: var(--text); }
+  .pill {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 999px;
+    border: 1px solid var(--line-2);
+    font-size: 9px;
+    color: var(--muted);
+    margin: 1px 3px 1px 0;
+  }
+  .pill.hard { color: var(--hard); border-color: rgba(31,111,235,.3); background: #eef5ff; }
+  .pill.soft { color: var(--soft); border-color: rgba(109,63,209,.3); background: #f5f0ff; }
+  .pill.human { color: var(--human); border-color: rgba(161,92,0,.3); background: #fff8ec; }
+  .pill.log { color: var(--log); border-color: rgba(15,122,79,.3); background: #effaf4; }
+  .callout {
+    margin: 10px 0;
+    padding: 9px 11px;
+    border-left: 3px solid var(--soft);
+    border-radius: 0 8px 8px 0;
+    background: #f7f3ff;
+    color: var(--muted);
+    font-size: 11.5px;
+    line-height: 1.6;
+  }
+  .callout.hard { border-color: var(--hard); background: #eef5ff; }
+  .callout.human { border-color: var(--human); background: #fff8ec; }
+  .code {
+    margin: 8px 0;
+    padding: 10px 12px;
+    border: 1px solid #dbe4f0;
+    border-radius: 9px;
+    background: #f6f9fe;
+    color: #33445f;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; }
+  .flow span {
+    display: inline-flex;
+    padding: 5px 8px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--muted);
+    font-size: 10.5px;
+  }
+  .flow i { color: var(--dim); font-style: normal; }
+
+  @media (max-width: 1280px) {
+    .layout { grid-template-columns: 1fr; }
+    .side { display: grid; grid-template-columns: 1fr 1fr; }
+    .big-grid { grid-template-columns: 130px 18px minmax(480px, 1fr); }
+  }
+  @media (max-width: 900px) {
+    .topbar { flex-direction: column; }
+    .legend { justify-content: flex-start; }
+    .big-grid { display: flex; flex-wrap: wrap; }
+    .small-loop { min-width: 0; width: 100%; }
+    .nodes { flex-wrap: wrap; }
+    .node { min-width: 120px; }
+    .arrow { display: none; }
+    .branch-row, .side { grid-template-columns: 1fr; }
+    .branch-or { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div>
+    <div class="eyebrow">Architecture review · 2026-11-19</div>
+    <h1>流程架构总览</h1>
+    <p class="sub">大环 TaskWorker · 小环 FlowRunner · Cordis 节点插件 · Log-only</p>
+  </div>
+  <div class="legend">
+    <span class="chip hard">硬拦截 · 代码</span>
+    <span class="chip soft">软拦截 · LLM</span>
+    <span class="chip human">human_needed</span>
+    <span class="chip log">日志</span>
+  </div>
+</header>
+
+<div class="hint">
+  <b>双击任意卡片</b>查看细节（大环、小环、节点、门禁、LLM、human 分支）。Esc 关闭。
+  流程事件打印为 JSONL。
+</div>
+
+<main class="layout">
+  <section class="big-loop" data-detail="big-loop" title="双击查看大环细节">
+    <div class="loop-head">
+      <span class="loop-kicker">大环</span>
+      <h2>TaskWorker</h2>
+      <span class="loop-note">单 worker · 领取 · 循环</span>
+    </div>
+
+    <div class="big-grid">
+      <div class="card claim" data-detail="claim" title="双击查看领取逻辑">
+        <div class="card-title">领取任务</div>
+        <div class="card-sub">claimNext()</div>
+        <div class="mini">返回 task 或 null<br>log: task.claim</div>
+      </div>
+      <div class="arrow">→</div>
+
+      <div class="small-loop" data-detail="small-loop" title="双击查看小环细节">
+        <div class="small-head">
+          <span class="loop-kicker small">小环</span>
+          FlowRunner
+          <span class="muted">node / action 循环</span>
+        </div>
+        <div class="nodes">
+          <div class="node" data-detail="node-prd" title="双击查看 prd 节点">
+            <div class="node-title">prd <small>产品</small></div>
+            <div class="node-art">artifacts/prd.md</div>
+            <div class="node-flow">in → do → out</div>
+            <div class="node-badges">
+              <span class="badge hard">HARD</span>
+              <span class="badge soft">SOFT</span>
+            </div>
+          </div>
+          <div class="node-arrow">→</div>
+          <div class="node" data-detail="node-development" title="双击查看 development 节点">
+            <div class="node-title">development <small>开发</small></div>
+            <div class="node-art">development-handoff.json</div>
+            <div class="node-flow">in → do → out</div>
+            <div class="node-badges">
+              <span class="badge hard">HARD</span>
+              <span class="badge soft">SOFT</span>
+            </div>
+          </div>
+          <div class="node-arrow">→</div>
+          <div class="node" data-detail="node-testing" title="双击查看 testing 节点">
+            <div class="node-title">testing <small>测试</small></div>
+            <div class="node-art">testing-report.md</div>
+            <div class="node-flow">in → do → out</div>
+            <div class="node-badges">
+              <span class="badge hard">HARD</span>
+              <span class="badge soft">SOFT</span>
+            </div>
+          </div>
+        </div>
+        <div class="rework-line">rework：out rejected → do / in；连续失败 → human_needed</div>
+      </div>
+    </div>
+
+    <div class="branch-label">小环结束后</div>
+    <div class="branch-row">
+      <div class="card archive-branch" data-detail="archive-branch" title="双击查看 archive">
+        <div class="branch-title"><span class="dot"></span><b>archive</b><span class="badge human">待确认</span></div>
+        <div class="card-sub" style="margin-top:7px">交付后待确认</div>
+        <div class="mini">人工确认 → 归档</div>
+      </div>
+      <div class="branch-or">或</div>
+      <div class="card human-needed" data-detail="human-needed" title="双击查看 human_needed">
+        <div class="branch-title"><span class="dot"></span><b>human_needed</b><span class="badge human">异常升级</span></div>
+        <div class="card-sub" style="margin-top:7px">任务卡住 / 需求本身不正确</div>
+        <div class="mini">停任务 · 人改需求或给方向 · resume</div>
+      </div>
+    </div>
+
+    <div class="loopback" data-detail="next" title="双击查看循环与 sleep">
+      <span class="loop-mark">↺</span>
+      <span><b>下一个任务 / sleep</b>：领取不到任务时 sleep；否则连续领取</span>
+      <span class="loopback-line"></span>
+      <span>回到领取任务</span>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="side-title">名词解释</div>
+    <div class="side-card hard" data-detail="hard-gate" title="双击查看硬拦截">
+      <h3><span class="icon">▣</span> 硬拦截 · 代码</h3>
+      <p>文件存在、命名、格式 / Schema、必填章节、非空。不调用模型，失败直接 rework。</p>
+    </div>
+    <div class="side-card soft" data-detail="soft-gate" title="双击查看软拦截">
+      <h3><span class="icon">◐</span> 软拦截 · LLM</h3>
+      <p>内容是否正确，由 LLM 判断；可选地使用 Intent（Jev）提效。</p>
+    </div>
+    <div class="side-card llm" data-detail="llm" title="双击查看 LLM">
+      <h3><span class="icon">◇</span> LLM</h3>
+      <p>生成节点产物、判断内容。</p>
+    </div>
+    <div class="side-card log" data-detail="log" title="双击查看日志">
+      <h3><span class="icon">≡</span> Log-only</h3>
+      <p>流程事件打印为 JSONL：run / task / node / gate / judge / human。</p>
+    </div>
+  </aside>
+</main>
+
+<div id="modal" class="modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true">
+    <button class="modal-close" data-close aria-label="关闭">×</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+const DETAILS = {
+  "big-loop": `
+    <div class="detail-kicker">Big loop</div>
+    <h2>大环 · TaskWorker</h2>
+    <p>单 worker 领取任务，交给小环推进；小环结束后分为 archive 或 human_needed。</p>
+    <div class="flow"><span>领取任务</span><i>→</i><span>小环 FlowRunner</span><i>→</i><span>小环结束</span><i>→</i><span>archive / human_needed</span><i>→</i><span>下一个 / sleep</span><i>↺</i></div>
+    <h3>职责</h3>
+    <ul>
+      <li><b>领取</b>：claimNext 返回 task 或 null；null 时 sleep。</li>
+      <li><b>驱动</b>：把任务交给小环，直到小环结束。</li>
+      <li><b>结束分支</b>：archive 待确认 / human_needed 待人工；然后下一个 / sleep。</li>
+    </ul>
+    <h3>结束分支</h3>
+    <table class="detail-table">
+      <tr><th>分支</th><th>含义</th><th>人工动作</th></tr>
+      <tr><td><b>archive</b></td><td>交付后待确认</td><td>确认后归档</td></tr>
+      <tr><td><b>human_needed</b></td><td>任务卡住 / 需求本身不正确</td><td>修正后 resume</td></tr>
+    </table>
+    <div class="callout">日志：task.claim / node.* / artifact.* / human.needed / run.end。</div>
+  `,
+
+  "claim": `
+    <div class="detail-kicker">Big loop · step 1</div>
+    <h2>领取任务 · claimNext()</h2>
+    <p>从任务源领取一个可运行任务。</p>
+    <ul>
+      <li>claimNext 返回 task 或 null；</li>
+      <li>返回 null → sleep（默认 5 分钟，可配）。</li>
+    </ul>
+    <div class="code">const task = claimNext()
+if (!task) { await sleep(interval); continue }
+log("task.claim", { taskId: task.id })</div>
+  `,
+
+  "small-loop": `
+    <div class="detail-kicker">Inner loop</div>
+    <h2>小环 · FlowRunner</h2>
+    <p>对一个任务持续调用 <b>WorkflowEngine.step</b>，直到任务不能推进。</p>
+    <div class="flow"><span>读当前 node/action</span><i>→</i><span>step</span><i>→</i><span>passed?</span><i>→</i><span>下一动作 / 下一节点</span></div>
+    <h3>停条件</h3>
+    <ul>
+      <li><b>testing/out 通过</b>：任务进入 archive 分支，小环结束。</li>
+      <li><b>rejected 到上限</b>：human_needed，结束。</li>
+      <li><b>需求本身不正确</b>：human_needed，结束。</li>
+    </ul>
+    <h3>rework</h3>
+    <p>out 的硬 / 软拦截 rejected 时，回到同节点的 do（或 in），失败计数 +1；未到上限继续小环，到上限升级为 human_needed。</p>
+    <div class="callout">小环只负责推进；任务调度和人工升级在大环。</div>
+  `,
+
+  "next": `
+    <div class="detail-kicker">Big loop · continue</div>
+    <h2>下一个任务 / sleep</h2>
+    <p>一个任务结束后：</p>
+    <ul>
+      <li>claimNext 有任务 → 立即领取下一个；</li>
+      <li>领取不到 → sleep（默认 5 分钟，可配）。</li>
+    </ul>
+    <div class="code">while (true) {
+  const task = claimNext()
+  if (!task) { await sleep(interval); continue }
+  await flowRunner.run(task)
+  log("run.next")
+}</div>
+    <div class="callout">领取不到任务时才 sleep。</div>
+  `,
+
+  "human-needed": `
+    <div class="detail-kicker">End branch · human</div>
+    <h2>human_needed</h2>
+    <p>大环发现任务不能自动推进：</p>
+    <ul>
+      <li><b>卡住</b>：失败计数到上限、同节点连续 rework、多个节点长期无进展。</li>
+      <li><b>需求本身不正确</b>：需求矛盾、不可执行，或 PRD 与需求无法闭环。</li>
+    </ul>
+    <h3>人工动作</h3>
+    <ul>
+      <li>改需求 / 补上下文 / 给修复方向；</li>
+      <li>调用 resume(from, feedback)；</li>
+      <li>清失败计数，从指定节点重新进入小环。</li>
+    </ul>
+    <div class="callout human">来源：prd/in 的“需求是否足够启动”判断，或 prd/out 的“PRD 与需求闭环”判断；由大环升级为 human_needed。</div>
+  `,
+
+  "node-prd": `
+    <div class="detail-kicker">Node · prd</div>
+    <h2>prd 节点 · 产品</h2>
+    <table class="detail-table">
+      <tr><th>阶段</th><th>做什么</th><th>判定</th></tr>
+      <tr><td><b>in</b></td><td>读上游需求 / handoff；准备上下文</td><td>硬：输入存在、非空；软：需求是否足够启动；不足/矛盾 → 任务级 human_needed</td></tr>
+      <tr><td><b>do</b></td><td>LLM 生成 PRD</td><td>不判定</td></tr>
+      <tr><td><b>out</b></td><td>检查 <b>artifacts/prd.md</b></td><td>硬 + 软，见下</td></tr>
+    </table>
+    <div class="callout human">需求不足/矛盾时，升级为任务级 human_needed；LLM 给出判断信号，由大环升级。</div>
+    <h3>out 三步</h3>
+    <ol>
+      <li><b>硬拦截</b>：文件存在、非空；</li>
+      <li><b>硬拦截</b>：Markdown 必填章节 / 格式；</li>
+      <li><b>软拦截</b>：内容正确性 → 见“软拦截”卡片。</li>
+    </ol>
+    <h3>软拦截问题（示例）</h3>
+    <ul>
+      <li>PRD 是否覆盖需求里的每个目标？</li>
+      <li>是否新增了需求没要求的内容（scope drift）？</li>
+      <li>验收标准是否可测试？</li>
+    </ul>
+    <div class="flow"><span>out</span><i>→</i><span>passed：development/in</span><i>|</i><span>rejected：prd/do</span><i>|</i><span>到上限：human_needed</span></div>
+  `,
+
+  "node-development": `
+    <div class="detail-kicker">Node · development</div>
+    <h2>development 节点 · 开发</h2>
+    <table class="detail-table">
+      <tr><th>阶段</th><th>做什么</th><th>判定</th></tr>
+      <tr><td><b>in</b></td><td>读 PRD / 上游 handoff；准备目标上下文</td><td>硬：输入存在；软：上游是否可用</td></tr>
+      <tr><td><b>do</b></td><td>LLM 生成变更说明 / 代码（spike 可 fake）</td><td>不判定</td></tr>
+      <tr><td><b>out</b></td><td>检查 <b>development-handoff.json</b></td><td>硬 + 软</td></tr>
+    </table>
+    <h3>out 三步</h3>
+    <ol>
+      <li><b>硬</b>：文件存在；JSON schema 合法；changedFiles / noChange 字段完整；</li>
+      <li><b>硬</b>：声明变更与实际产物不矛盾；</li>
+      <li><b>软</b>：变更是否覆盖 PRD 范围、是否有范围外改动。</li>
+    </ol>
+    <div class="callout">development/out 的范围判断由 LLM 完成。</div>
+  `,
+
+  "node-testing": `
+    <div class="detail-kicker">Node · testing</div>
+    <h2>testing 节点 · 测试</h2>
+    <table class="detail-table">
+      <tr><th>阶段</th><th>做什么</th><th>判定</th></tr>
+      <tr><td><b>in</b></td><td>读测试计划 / development handoff</td><td>硬：输入存在</td></tr>
+      <tr><td><b>do</b></td><td>LLM 生成测试报告（spike 可 fake）</td><td>不判定</td></tr>
+      <tr><td><b>out</b></td><td>检查 <b>testing-report.md</b></td><td>硬 + 软</td></tr>
+    </table>
+    <h3>out 三步</h3>
+    <ol>
+      <li><b>硬</b>：文件存在；报告必填章节；</li>
+      <li><b>硬</b>：测试结论字段合法；</li>
+      <li><b>软</b>：报告是否与 PRD / 验收标准闭环。</li>
+    </ol>
+    <div class="callout">runtime_* / manual_* / 真机 / 联调只记录，不作为自动阻断项；内容问题才走软拦截。</div>
+  `,
+
+  "archive-branch": `
+    <div class="detail-kicker">End branch · archive</div>
+    <h2>archive · 交付后待确认</h2>
+    <p>archive 不属于小环节点，而是小环结束后的一个分支：交付后待确认。</p>
+    <table class="detail-table">
+      <tr><th>步骤</th><th>内容</th><th>谁做</th></tr>
+      <tr><td>小环结束</td><td>testing/out 通过，任务进入 archive 分支</td><td>流程</td></tr>
+      <tr><td>待确认</td><td>人工确认交付物</td><td>人</td></tr>
+      <tr><td>完成</td><td>确认后归档；人工确认就是交付结果</td><td>人</td></tr>
+    </table>
+    <div class="callout human">archive 与 human_needed 并列：要么需要人工，要么归档。</div>
+  `,
+
+  "hard-gate": `
+    <div class="detail-kicker">Gate · hard</div>
+    <h2>硬拦截 · 代码</h2>
+    <p>不调用模型，确定性检查。永远在软拦截之前执行。</p>
+    <table class="detail-table">
+      <tr><th>检查</th><th>例子</th></tr>
+      <tr><td>文件存在</td><td>artifacts/prd.md、testing-report.md</td></tr>
+      <tr><td>命名 / 路径</td><td>固定文件名、不能路径逃逸</td></tr>
+      <tr><td>格式 / Schema</td><td>Markdown 必填章节、JSON schema</td></tr>
+      <tr><td>非空 / 类型</td><td>不能空白、字段类型正确</td></tr>
+    </table>
+    <h3>失败后</h3>
+    <ul>
+      <li>同一节点 rework（回到 do 或 in）；</li>
+      <li>失败计数 +1；到上限 → human_needed；</li>
+      <li>不调用模型，日志记录 hard 失败原因。</li>
+    </ul>
+    <div class="callout hard">硬拦截是“便宜且确定”的门；不要让模型做文件存在性 / 格式判断。</div>
+  `,
+
+  "soft-gate": `
+    <div class="detail-kicker">Gate · soft</div>
+    <h2>软拦截 · 内容判断</h2>
+    <p>回答“产物内容对不对”，属于“类人工”判断。由 LLM 判断内容是否正确；可选地使用 Intent（Jev）进行 LLM 判断提效。</p>
+    <div class="flow"><span>证据打包</span><i>→</i><span>LLM 判断</span><i>→</i><span>可选 Intent 提效</span><i>→</i><span>passed / rejected</span></div>
+    <h3>判定</h3>
+    <table class="detail-table">
+      <tr><th>步骤</th><th>内容</th></tr>
+      <tr><td>LLM 判断</td><td>按 rubric 判断内容是否正确；可选 Intent（Jev）提效。</td></tr>
+      <tr><td>输出</td><td>passed / rejected + reasons。</td></tr>
+    </table>
+    <div class="callout">可选地使用 Intent（Jev）进行 LLM 判断提效；Intent 约 32K，超出仍由 LLM 判断。</div>
+    <h3>失败处理</h3>
+    <ul>
+      <li>rejected → 同节点 rework，失败计数 +1；</li>
+      <li>JSON 非法 / LLM 异常 → fail-closed，rework；</li>
+      <li>连续失败到上限 → human_needed。</li>
+    </ul>
+    <div class="callout">日志：artifact.soft.judge，记录 judge、tokens、questions、answers、verdict。</div>
+  `,
+
+  "llm": `
+    <div class="detail-kicker">LLM</div>
+    <h2>LLM</h2>
+    <p>LLM 负责节点产物生成与内容判断；软拦截可选 Intent 提效。</p>
+    <h3>职责</h3>
+    <ul>
+      <li><b>do</b>：生成节点产物；</li>
+      <li><b>软拦截</b>：判断产物内容是否正确；</li>
+      <li><b>可选</b>：使用 Intent（Jev）进行 LLM 判断提效；Intent 约 32K，超出仍由 LLM 判断。</li>
+    </ul>
+    <div class="code">// LLM 生成
+llm.generate({ node, prompt, context })
+
+// 软拦截：LLM JSON 判断
+llm.judgeJson({ input, schema, questions })
+
+// 可选提效：Intent typed judge
+intent.judge({ input, questions, maxInputTokens: 32000 })</div>
+    <h3>边界</h3>
+    <ul>
+      <li>Intent 是可选提效，不作为独立判定层。</li>
+      <li>Intent 超出 32K 时仍由 LLM 判断。</li>
+      <li>LLM 失败 / JSON 非法 → fail-closed，rework 或 human_needed。</li>
+    </ul>
+  `,
+
+  "log": `
+    <div class="detail-kicker">Observability</div>
+    <h2>Log-only</h2>
+    <p>运行过程打印为 JSONL；每条事件一行 JSON，作为运行记录。</p>
+    <h3>事件</h3>
+    <div class="code">run.start
+task.claim
+node.enter
+action.start
+artifact.hard.check
+artifact.soft.judge
+artifact.write
+node.result
+human.needed
+task.resume
+run.end</div>
+    <h3>关键字段</h3>
+    <ul>
+      <li>runId / taskId / node / action；</li>
+      <li>gate: hard / soft；result: passed / rejected；</li>
+      <li>judge: llm（可选 intent）；tokens / durationMs；</li>
+      <li>reason / evidencePaths / questions / answers。</li>
+    </ul>
+    <div class="callout">spike 用 fake LLM；Intent 可选，只打印请求和响应。</div>
+  `
+};
+
+const modal = document.getElementById("modal");
+const modalBody = document.getElementById("modal-body");
+
+function openDetail(key) {
+  const html = DETAILS[key];
+  if (!html) return;
+  modalBody.innerHTML = html;
+  modal.hidden = false;
+  document.body.style.overflow = "hidden";
+  modalBody.parentElement.scrollTop = 0;
+}
+
+function closeDetail() {
+  modal.hidden = true;
+  modalBody.innerHTML = "";
+  document.body.style.overflow = "";
+}
+
+document.addEventListener("dblclick", (event) => {
+  const target = event.target.closest("[data-detail]");
+  if (!target) return;
+  openDetail(target.getAttribute("data-detail"));
+});
+
+document.addEventListener("click", (event) => {
+  if (event.target.closest("[data-close]")) closeDetail();
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !modal.hidden) closeDetail();
+});
+
+// 深链接：architecture.html#node-prd 直接打开对应细节；双击任何卡片也可打开。
+const initialDetail = decodeURIComponent(location.hash.slice(1));
+if (initialDetail && DETAILS[initialDetail]) openDetail(initialDetail);
+</script>
+</body>
+</html>
