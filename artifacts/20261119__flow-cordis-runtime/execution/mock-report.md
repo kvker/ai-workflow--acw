@@ -90,6 +90,16 @@ pnpm --filter @ai-efficiency/flow-service run test
 - Intent 可选
 - Cordis handler 注册/清理
 
+## 构建形态验证
+
+```text
+pnpm --filter @ai-efficiency/flow-service run mock:dist
+  -> 先 tsc 构建，再 node dist/src/runtime/mock.js
+  -> exit 0，mock.summary 与 dev 模式一致
+```
+
+构建产物 `dist/src/runtime/cordisHost.js` 保留 `await import('cordis')`，说明 CJS 构建产物可以动态加载 ESM Cordis；不需要把 flow-service 整体迁移到 ESM。
+
 ## 边界
 
 - 只修改当前元框架；外部工程 `current/ai-efficiency--acw` 未改动。

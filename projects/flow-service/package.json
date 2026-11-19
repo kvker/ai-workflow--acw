@@ -14,7 +14,8 @@
     "dev": "tsx watch --clear-screen=false --ignore ./data app.ts",
     "test": "pnpm run typecheck && tsx --test --test-concurrency=2 test/*.test.ts",
     "deploy:pm2": "pnpm --dir ../.. install --frozen-lockfile && pnpm run build && pm2 startOrReload ecosystem.config.cjs",
-    "mock": "tsx src/runtime/mock.ts"
+    "mock": "tsx src/runtime/mock.ts",
+    "mock:dist": "pnpm run build && node dist/src/runtime/mock.js"
   },
   "dependencies": {
     "cordis": "4.0.0-rc.13",

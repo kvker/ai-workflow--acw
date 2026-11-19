@@ -16,6 +16,15 @@ TaskWorker（大环，领取）
 pnpm --filter @ai-efficiency/flow-service run mock
 ```
 
+生产构建形态验证：
+
+```bash
+pnpm --filter @ai-efficiency/flow-service run mock:dist
+```
+
+`mock:dist` 会先 `tsc` 构建，再用 `node dist/src/runtime/mock.js` 运行。
+`cordisHost.js` 中保留 `await import('cordis')`，已验证在 CJS 构建产物里可正常加载 Cordis。
+
 mock 会依次跑三个任务，并打印 JSONL 日志：
 
 1. 正常任务：`prd → development → testing → archive`
