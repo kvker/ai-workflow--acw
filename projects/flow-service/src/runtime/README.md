@@ -1,6 +1,8 @@
 # flow-service 架构运行时（log-only）
 
-这是 `projects/flow-service` 的架构运行时实现，用来验证已确认的流程：
+这是 `projects/flow-service` 的架构运行时实现，用来验证已确认的流程；交互式架构图见 [background/architecture/architecture.html](../../../../background/architecture/architecture.html)。
+
+验证的流程：
 
 ```text
 TaskWorker（大环，领取）

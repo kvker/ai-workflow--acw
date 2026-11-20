@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-11-20T10:08:01Z",
+  "conclusion": "PASS",
+  "criteria": [
+    {
+      "id": "AC-1",
+      "description": "`architecture.html` 迁至 `background/architecture/`，保持自包含且离线可打开。",
+      "status": "PASS",
+      "method": "文件存在性检查 + SHA-256 与 HEAD 版本对比 + 外链扫描",
+      "evidence": [
+        "文件位于 background/architecture/architecture.html",
+        "SHA-256 与 HEAD:artifacts/20261119__cordis-integration-analysis/design/architecture.html 完全一致：f69897e9…10644",
+        "全文无 src=/href= 外链，离线打开不依赖其他文件"
+      ]
+    },
+    {
+      "id": "AC-2",
+      "description": "5 张冗余 PNG 与 `artifacts/20261119__cordis-integration-analysis/` 半成品目录已移除。",
+      "status": "PASS",
+      "method": "git status 与目录存在性检查",
+      "evidence": [
+        "git status 显示 5 个 PNG 删除记录",
+        "artifacts/20261119__cordis-integration-analysis 目录已不存在",
+        "git diff --cached -M 将其余 HTML 识别为重命名，未产生内容改动"
+      ]
+    },
+    {
+      "id": "AC-3",
+      "description": "`artifacts/20261119__flow-cordis-runtime/artifact.json` 的 `parentArtifactId` 不再指向不存在的 Artifact。",
+      "status": "PASS",
+      "method": "JSON 读取与索引一致性核对",
+      "evidence": [
+        "artifact.json 中 parentArtifactId 为 null",
+        "JSON 解析通过；artifacts/index.json 的 status/updatedAt 与 artifact.json 一致"
+      ]
+    },
+    {
+      "id": "AC-4",
+      "description": "至少一处文档入口引用 `background/architecture/architecture.html`。",
+      "status": "PASS",
+      "method": "读取 README 并解析相对链接",
+      "evidence": [
+        "projects/flow-service/src/runtime/README.md 首段包含指向该 HTML 的链接",
+        "相对路径 ../../../../background/architecture/architecture.html 解析到真实文件"
+      ]
+    },
+    {
+      "id": "AC-5",
+      "description": "除本任务自身的记录外，工作区无 `artifacts/20261119__cordis-integration-analysis`、`ops-task-loop` 的残留引用。",
+      "status": "PASS",
+      "method": "全仓库 grep，排除本任务 Artifact 目录",
+      "evidence": [
+        "grep 排除 artifacts/20261120__cordis-diagram-consolidation 后无匹配结果",
+        "指向旧目录的引用仅存在于本任务的 raw/spec/requirements/execution 记录中"
+      ]
+    }
+  ],
+  "unresolved": [],
+  "acceptance": null
+}

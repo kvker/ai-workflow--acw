@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "20261120__cordis-diagram-consolidation",
+  "flowLevel": "L2",
+  "status": "archived",
+  "outcome": "completed",
+  "createdAt": "2026-11-20T10:06:30Z",
+  "updatedAt": "2026-11-20T10:08:11.605Z",
+  "parentArtifactId": "20261119__flow-cordis-runtime",
+  "deliverables": [
+    {
+      "kind": "deliverable",
+      "path": "background/architecture/architecture.html",
+      "description": "流程架构交互图，自包含 HTML，可离线打开"
+    }
+  ]
+}

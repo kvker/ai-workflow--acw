@@ -5,8 +5,8 @@
   "status": "completed",
   "outcome": null,
   "createdAt": "2026-11-19T07:26:34Z",
-  "updatedAt": "2026-11-19T07:52:00Z",
-  "parentArtifactId": "20261119__cordis-integration-analysis",
+  "updatedAt": "2026-11-20T10:06:30Z",
+  "parentArtifactId": null,
   "deliverables": [
     {
       "kind": "deliverable",
