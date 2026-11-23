@@ -7,8 +7,8 @@ import type {
 export type RuntimeSkillHandler = (input: RuntimeSkillInput) => Promise<RuntimeSkillResult>;
 
 /**
- * Plain registry behind the Cordis service. Cordis owns registration/cleanup;
- * the engine only sees RuntimeSkillRunner.
+ * Plain name -> handler registry.
+ * The runtime host fills it at assembly; the engine only sees RuntimeSkillRunner.
  */
 export class SkillRegistry {
   private readonly handlers = new Map<string, RuntimeSkillHandler>();
@@ -34,7 +34,8 @@ export class SkillRegistry {
   }
 }
 
-export class CordisSkillRunner implements RuntimeSkillRunner {
+/** RuntimeSkillRunner backed by the plain registry. */
+export class RegistrySkillRunner implements RuntimeSkillRunner {
   constructor(private readonly registry: SkillRegistry) {}
 
   async run(input: RuntimeSkillInput): Promise<RuntimeSkillResult> {
@@ -43,7 +44,7 @@ export class CordisSkillRunner implements RuntimeSkillRunner {
     if (!handler) {
       return {
         result: 'error',
-        summary: `no Cordis handler registered for ${input.node.id}/${input.action} (${skill ?? 'missing skill'})`,
+        summary: `no handler registered for ${input.node.id}/${input.action} (${skill ?? 'missing skill'})`,
       };
     }
     return handler(input);

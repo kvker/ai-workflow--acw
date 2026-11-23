@@ -60,10 +60,3 @@ export interface RuntimeStepResult {
   task: RuntimeTask;
   handoff?: RuntimeHandoff;
 }
-
-/** Minimal Cordis context surface used by the runtime plugins. */
-export interface CordisPluginContext {
-  get(name: string): unknown;
-  provide(name: string, value: unknown): void;
-  effect(register: () => () => void): void;
-}

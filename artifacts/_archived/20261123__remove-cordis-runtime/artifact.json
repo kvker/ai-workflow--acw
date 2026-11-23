@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "20261123__remove-cordis-runtime",
+  "flowLevel": "L2",
+  "status": "archived",
+  "outcome": "completed",
+  "createdAt": "2026-11-23T02:55:00Z",
+  "updatedAt": "2026-11-23T03:03:32.845Z",
+  "parentArtifactId": "20261123__action-module-plugin-design",
+  "deliverables": [
+    {
+      "kind": "deliverable",
+      "path": "projects/flow-service/docs/action-module-plugins.md",
+      "description": "运行时简化决策：移除 Cordis，改用普通 SkillRegistry，保留 RuntimeSkillRunner 接口"
+    }
+  ]
+}

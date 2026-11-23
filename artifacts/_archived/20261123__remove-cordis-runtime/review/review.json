@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-11-23T03:03:01Z",
+  "conclusion": "PASS",
+  "criteria": [
+    {
+      "id": "AC-1",
+      "description": "文档记录移除 Cordis 的决策依据、替代结构与保留接口，并说明这是对原动作模块提案的调整。",
+      "status": "PASS",
+      "method": "文档审阅",
+      "evidence": [
+        "docs/action-module-plugins.md 第 1-5 节记录决策、依据、替代结构、代码变化与保留接口",
+        "文档头部标注原动作模块提案已按去 Cordis 决策重写，原 stage 方案不再实施",
+        "src/runtime/README.md 的结构图、文件表和边界段已同步"
+      ]
+    },
+    {
+      "id": "AC-2",
+      "description": "运行时代码不再 import 或引用 Cordis，`RuntimeEngine`、`FlowRunner`、`TaskWorker` 行为与接口不变。",
+      "status": "PASS",
+      "method": "源码检索 + 测试 + 运行日志对比",
+      "evidence": [
+        "grep projects/flow-service/src 无 cordis 引用",
+        "runtimeHost.ts 用普通 registry 注册 handler；engine.ts、flowRunner.ts、taskWorker.ts 无改动",
+        "16 个测试全部通过；mock 134 条事件序列与移除前完全一致"
+      ]
+    },
+    {
+      "id": "AC-3",
+      "description": "`package.json` 与 `pnpm-lock.yaml` 不再包含 `cordis`，类型检查、构建和现有测试全部通过。",
+      "status": "PASS",
+      "method": "依赖检查 + 命令执行",
+      "evidence": [
+        "package.json dependencies 仅剩 express",
+        "pnpm-lock.yaml 无 cordis 或 cosmokit 条目",
+        "typecheck、test、build、mock:dist 全部成功"
+      ]
+    },
+    {
+      "id": "AC-4",
+      "description": "架构演示页移除 Cordis 层，改为普通 SkillRegistry 表述，且页面自包含、可离线打开。",
+      "status": "PASS",
+      "method": "页面检索 + 资源检查",
+      "evidence": [
+        "architecture.html 标题、副标题、侧栏和详情均改为 SkillRegistry，无 Cordis 文本",
+        "无 src/href 外部资源，data-detail 与 DETAILS 键完全匹配",
+        "projects/web 无 Cordis 依赖，lint 与 build 通过"
+      ]
+    },
+    {
+      "id": "AC-5",
+      "description": "除历史 Artifact 记录和去 Cordis 决策说明外，运行时代码、依赖、测试和演示页无 Cordis 引用，三处术语一致。",
+      "status": "PASS",
+      "method": "全仓检索 + 术语核对",
+      "evidence": [
+        "排除 artifacts 与决策文档后，全仓 grep 无 cordis",
+        "代码、文档、演示页统一使用 SkillRegistry / handler / RuntimeEngine 术语"
+      ]
+    }
+  ],
+  "unresolved": [],
+  "acceptance": null
+}

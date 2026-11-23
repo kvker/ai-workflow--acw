@@ -105,8 +105,8 @@ test('Intent is optional and LLM remains the judge', async () => {
   });
 });
 
-test('Cordis owns handler registration and cleanup', async () => {
-  const harness = await createRuntimeHarness({ tasks: [makeTask('task-6', 'Cordis', '验证 handler 生命周期。')] });
+test('runtime host owns handler registration and cleanup', async () => {
+  const harness = await createRuntimeHarness({ tasks: [makeTask('task-6', 'handler 生命周期', '验证 handler 注册与清理。')] });
   try {
     assert.ok(harness.registry.names().length > 0);
     await harness.close();

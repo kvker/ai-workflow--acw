@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-11-23T02:44:17Z",
+  "conclusion": "PASS",
+  "criteria": [
+    {
+      "id": "AC-1",
+      "description": "文档明确“节点骨架固定、动作模块内插件组合”的目标模型，并说明与当前节点级插件实现的差异。",
+      "status": "PASS",
+      "method": "文档审阅 + 与运行时代码对照",
+      "evidence": [
+        "第 1 节列出当前节点级实现：cordisHost.ts 一个节点一个插件、nodes.ts 的 runNodeAction 单函数分支",
+        "第 3 节给出目标层级：ActionModuleRunner → ActionModule[prd/out] → StageRegistry",
+        "第 8 节把 in/do/out 基线 stage 与现有 runNodeAction 分支逐一对应"
+      ]
+    },
+    {
+      "id": "AC-2",
+      "description": "文档基于实际安装的 Cordis 版本说明顺序、数据传递与隔离机制，并说明为何执行器由 runner 承担。",
+      "status": "PASS",
+      "method": "Cordis 源码核对 + 文档审阅",
+      "evidence": [
+        "第 4 节以 cordis@4.0.0-rc.13 为准，说明 on/prepend、emit/parallel/serial/bail/waterfall 的语义",
+        "第 4.2-4.3 节说明 provide/inject、waterfall 参数链与 isolate 作用域",
+        "第 4.4 节给出选择 runner 执行的三条理由"
+      ]
+    },
+    {
+      "id": "AC-3",
+      "description": "文档给出可直接编码的 stage 契约、排序规则、模块装配流程和基线插件清单。",
+      "status": "PASS",
+      "method": "契约与流程审阅",
+      "evidence": [
+        "第 5 节给出 ActionStage、ActionContext、StageResult、ActionModule 的 TypeScript 定义与约束",
+        "第 6 节给出 order 分段与稳定排序规则",
+        "第 7 节给出 createCordisRuntimeHost 装配伪代码与模块作用域说明",
+        "第 8 节给出 in/do/out 三个模块的基线 stage 表"
+      ]
+    },
+    {
+      "id": "AC-4",
+      "description": "文档覆盖扩展插件的增删、跨模块复用、失败累积与 needs_human 短路语义。",
+      "status": "PASS",
+      "method": "文档审阅 + 契约交叉检查",
+      "evidence": [
+        "第 9 节给出 stop 短路、reasons 累积、needsHuman 优先级与异常处理",
+        "第 10 节给出 ActionModuleExtension、ctx.effect 反注册与跨模块复用规则",
+        "第 5 节约束重复 stage 名在装配期报错"
+      ]
+    },
+    {
+      "id": "AC-5",
+      "description": "文档给出文件级改动清单、测试计划、迁移步骤与风险，并明确本轮未改动代码。",
+      "status": "PASS",
+      "method": "文档审阅 + Git 状态检查",
+      "evidence": [
+        "第 11 节列出新增、修改、删除和保持的文件",
+        "第 12 节给出 8 个新增测试用例、验证命令和行为等价表",
+        "第 13-14 节给出迁移步骤与风险表",
+        "文档头部声明“本轮只产出文档，未修改任何运行时代码”，git status 无 .ts/.js 改动"
+      ]
+    }
+  ],
+  "unresolved": [],
+  "acceptance": null
+}

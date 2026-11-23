@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "20261123__action-module-plugin-design",
+  "flowLevel": "L2",
+  "status": "archived",
+  "outcome": "completed",
+  "createdAt": "2026-11-23T02:41:54Z",
+  "updatedAt": "2026-11-23T02:44:29.642Z",
+  "parentArtifactId": null,
+  "deliverables": [
+    {
+      "kind": "deliverable",
+      "path": "projects/flow-service/docs/action-module-plugins.md",
+      "description": "动作模块插件化设计提案：目标模型、stage 契约、装配流程、基线插件与迁移计划"
+    }
+  ]
+}

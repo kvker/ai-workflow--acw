@@ -8,7 +8,6 @@ import type { RunLogger } from './logger';
 import { softJudge } from './gates';
 import { SkillRegistry } from './registry';
 import type {
-  CordisPluginContext,
   JudgeQuestion,
   RuntimeResult,
   RuntimeSkillInput,
@@ -78,19 +77,16 @@ export function createDefaultNodeSpecs(): NodeRuntimeSpec[] {
   ];
 }
 
-export function createRuntimeNodePlugin(spec: NodeRuntimeSpec, deps: NodeRuntimeDeps) {
-  return Object.assign((ctx: CordisPluginContext) => {
-    const registry = ctx.get('skillRegistry') as SkillRegistry;
-    if (!(registry instanceof SkillRegistry)) {
-      throw new Error('Cordis service "skillRegistry" is not available');
-    }
-    for (const action of ['in', 'do', 'out'] as const) {
-      const skill = spec.node[`${action}Skill`];
-      if (!skill) continue;
-      registry.register(skill, (input) => runNodeAction(spec, action, input, deps));
-      ctx.effect(() => () => registry.unregister(skill));
-    }
-  }, { inject: ['skillRegistry'] });
+export function registerNodeHandlers(
+  registry: SkillRegistry,
+  spec: NodeRuntimeSpec,
+  deps: NodeRuntimeDeps,
+): void {
+  for (const action of ['in', 'do', 'out'] as const) {
+    const skill = spec.node[`${action}Skill`];
+    if (!skill) continue;
+    registry.register(skill, (input) => runNodeAction(spec, action, input, deps));
+  }
 }
 
 async function runNodeAction(

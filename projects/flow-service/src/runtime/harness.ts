@@ -1,4 +1,4 @@
-import { createCordisRuntimeHost, type CordisRuntimeHost } from './cordisHost';
+import { createRuntimeHost, type RuntimeHost } from './runtimeHost';
 import { RuntimeEngine, type CreateRuntimeTaskInput } from './engine';
 import { FlowRunner } from './flowRunner';
 import { createMockIntent } from './intent';
@@ -11,7 +11,7 @@ import { TaskWorker } from './taskWorker';
 export interface RuntimeHarness {
   engine: RuntimeEngine;
   worker: TaskWorker;
-  host: CordisRuntimeHost;
+  host: RuntimeHost;
   registry: SkillRegistry;
   logger: RunLogger;
   lines: string[];
@@ -31,7 +31,7 @@ export async function createRuntimeHarness(options: {
   const registry = new SkillRegistry();
   const llm = createMockLlm(options.behavior);
   const intent = createMockIntent();
-  const host = await createCordisRuntimeHost({
+  const host = createRuntimeHost({
     registry,
     specs: createDefaultNodeSpecs(),
     deps: { llm, intent, logger },
