@@ -12,6 +12,8 @@
 | `src/store/` | `TaskStore` 契约、内存与文件实现 |
 | `src/http/` | Express 应用、启动与配置 |
 | `src/config/` | 根 `.env` 加载 |
+| `src/runtime/` | 两层 Loop、普通 SkillRegistry 运行时、harness 与 mock |
+| `docs/` | 运行时设计决策与历史提案 |
 | `app.ts` | 进程入口 |
 | `test/` | 引擎与 HTTP 测试 |
 | `openapi.yaml` | 对外契约 |

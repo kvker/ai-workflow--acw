@@ -826,7 +826,7 @@ intent.judge({ input, questions, maxInputTokens: 32000 })</div>
     <div class="detail-kicker">Handler runtime</div>
     <h2>SkillRegistry</h2>
     <p>节点的 in / do / out 由 registry 中的 handler 实现；运行期是一次 Map 查表。</p>
-    <div class="flow"><span>RuntimeEngine.step</span><i>→</i><span>SkillRegistry</span><i>→</i><span>节点 handler</span><i>→</i><span>in / do / out</span></div>
+    <div class="flow"><span>RuntimeEngine.step</span><i>→</i><span>RegistrySkillRunner</span><i>→</i><span>SkillRegistry</span><i>→</i><span>节点 handler</span><i>→</i><span>in / do / out</span></div>
     <h3>注册与解析</h3>
     <ul>
       <li>启动时按节点的 inSkill / doSkill / outSkill 注册 handler。</li>

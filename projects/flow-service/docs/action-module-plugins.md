@@ -53,7 +53,7 @@ TaskWorker（大环，领取）
 | 修改 | `src/runtime/nodes.ts` | `createRuntimeNodePlugin` 改为 `registerNodeHandlers` |
 | 修改 | `src/runtime/types.ts` | 移除 `CordisPluginContext` |
 | 修改 | `src/runtime/harness.ts` | 改用 `createRuntimeHost` |
-| 修改 | `test/runtime.test.ts` | 测试名称去掉 Cordis，断言不变 |
+| 修改 | `test/runtime.test.ts` | 测试名称与任务标题去掉 Cordis，断言不变 |
 | 修改 | `package.json`、`pnpm-lock.yaml` | 移除 `cordis` 依赖 |
 | 保持 | `engine.ts`、`flowRunner.ts`、`taskWorker.ts` | 状态机与循环不变 |
 | 保持 | `src/http/`、`src/skills/` | HTTP 仍使用占位 `SkillRunner` |
@@ -97,3 +97,5 @@ pnpm --dir projects/flow-service run mock
 ## 7. 与历史提案的关系
 
 原动作模块 stage 方案（`out.hard → out.soft → out.conclusion` 可插拔）依赖 Cordis 装配，本轮不实施。该方案本身仍可成立，但实现基础应改为普通 `StageRegistry` + `PluginManager`，而不是 Cordis。
+
+原始 478 行提案已恢复到 [history/action-module-plugins-cordis-proposal.md](history/action-module-plugins-cordis-proposal.md)，保留作历史记录，供归档 Review 复核。

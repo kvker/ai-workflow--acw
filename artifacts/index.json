@@ -1,11 +1,4 @@
 {
   "schemaVersion": 1,
-  "active": [
-    {
-      "id": "20261119__flow-cordis-runtime",
-      "path": "artifacts/20261119__flow-cordis-runtime",
-      "status": "completed",
-      "updatedAt": "2026-11-20T10:06:30Z"
-    }
-  ]
+  "active": []
 }

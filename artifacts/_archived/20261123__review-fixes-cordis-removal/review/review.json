@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-11-23T03:21:35Z",
+  "conclusion": "PASS",
+  "criteria": [
+    {
+      "id": "AC-1",
+      "description": "旧 `20261119__flow-cordis-runtime` 已归档并移出 `artifacts/index.json`，归档摘要注明已被去 Cordis 任务取代。",
+      "status": "PASS",
+      "method": "归档目录、索引与摘要检查",
+      "evidence": [
+        "artifacts/_archived/20261119__flow-cordis-runtime 存在",
+        "artifacts/index.json 仅保留 20261123__review-fixes-cordis-removal",
+        "archive/summary.md 注明实现已被 20261123__remove-cordis-runtime 取代"
+      ]
+    },
+    {
+      "id": "AC-2",
+      "description": "原 478 行 Cordis 设计提案已恢复，章节完整，并可从决策文档跳转。",
+      "status": "PASS",
+      "method": "行数、章节与链接检查",
+      "evidence": [
+        "docs/history/action-module-plugins-cordis-proposal.md 共 478 行、14 个一级章节",
+        "决策文档第 7 节链接解析到真实文件",
+        "内容从本地 OpenCode 会话数据库恢复，与归档 Review 引用的章节一致"
+      ]
+    },
+    {
+      "id": "AC-3",
+      "description": "架构演示页补上 `RegistrySkillRunner` 层，与 README、决策文档的层级一致。",
+      "status": "PASS",
+      "method": "页面内容与结构检查",
+      "evidence": [
+        "architecture.html 流程行为 RuntimeEngine.step → RegistrySkillRunner → SkillRegistry → 节点 handler",
+        "DETAILS 键与 data-detail 完全匹配，无外部资源"
+      ]
+    },
+    {
+      "id": "AC-4",
+      "description": "决策文档测试说明与 `AGENTS.md` 目录表已修正，不再遗漏实际改动范围。",
+      "status": "PASS",
+      "method": "文档审阅",
+      "evidence": [
+        "决策文档写明测试名称与任务标题去掉 Cordis，断言不变",
+        "AGENTS.md 目录表新增 src/runtime/ 与 docs/ 两行"
+      ]
+    },
+    {
+      "id": "AC-5",
+      "description": "变更完成并通过类型检查、测试和页面检查，具备提交与推送条件。",
+      "status": "PASS",
+      "method": "命令执行与变更检查",
+      "evidence": [
+        "flow-service typecheck 通过",
+        "16 个测试全部通过",
+        "页面结构与链接检查通过"
+      ]
+    }
+  ],
+  "unresolved": [],
+  "acceptance": null
+}

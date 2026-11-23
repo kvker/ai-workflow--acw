@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "20261123__review-fixes-cordis-removal",
+  "flowLevel": "L2",
+  "status": "archived",
+  "outcome": "completed",
+  "createdAt": "2026-11-23T03:15:00Z",
+  "updatedAt": "2026-11-23T03:21:51.825Z",
+  "parentArtifactId": "20261123__remove-cordis-runtime",
+  "deliverables": [
+    {
+      "kind": "deliverable",
+      "path": "projects/flow-service/docs/history/action-module-plugins-cordis-proposal.md",
+      "description": "恢复的 478 行 Cordis 版动作模块提案历史快照"
+    },
+    {
+      "kind": "deliverable",
+      "path": "projects/flow-service/docs/action-module-plugins.md",
+      "description": "去 Cordis 决策文档，补充历史提案入口与测试说明"
+    },
+    {
+      "kind": "deliverable",
+      "path": "background/architecture/architecture.html",
+      "description": "架构演示页补上 RegistrySkillRunner 层"
+    },
+    {
+      "kind": "deliverable",
+      "path": "projects/flow-service/AGENTS.md",
+      "description": "目录表补充 src/runtime/ 与 docs/"
+    }
+  ]
+}
