@@ -9,7 +9,7 @@ export const DEFAULT_WORKFLOW: WorkflowDefinition = {
   name: '产品 → 研发 → 测试 → 归档',
   nodes: [
     {
-      id: 'prd',
+      id: 'product',
       title: '产品',
       kind: 'work',
       inSkill: 'pm-in',
@@ -25,7 +25,7 @@ export const DEFAULT_WORKFLOW: WorkflowDefinition = {
       outSkill: 'dev-out',
     },
     {
-      id: 'testing',
+      id: 'test',
       title: '测试',
       kind: 'work',
       inSkill: 'test-in',

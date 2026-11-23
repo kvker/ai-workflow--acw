@@ -506,8 +506,8 @@
           <span class="muted">node / action 循环</span>
         </div>
         <div class="nodes">
-          <div class="node" data-detail="node-prd" title="双击查看 prd 节点">
-            <div class="node-title">prd <small>产品</small></div>
+          <div class="node" data-detail="node-product" title="双击查看 product 节点">
+            <div class="node-title">product <small>产品</small></div>
             <div class="node-art">artifacts/prd.md</div>
             <div class="node-flow">in → do → out</div>
             <div class="node-badges">
@@ -526,8 +526,8 @@
             </div>
           </div>
           <div class="node-arrow">→</div>
-          <div class="node" data-detail="node-testing" title="双击查看 testing 节点">
-            <div class="node-title">testing <small>测试</small></div>
+          <div class="node" data-detail="node-test" title="双击查看 test 节点">
+            <div class="node-title">test <small>测试</small></div>
             <div class="node-art">testing-report.md</div>
             <div class="node-flow">in → do → out</div>
             <div class="node-badges">
@@ -638,7 +638,7 @@ log("task.claim", { taskId: task.id })</div>
     <div class="flow"><span>读当前 node/action</span><i>→</i><span>step</span><i>→</i><span>passed?</span><i>→</i><span>下一动作 / 下一节点</span></div>
     <h3>停条件</h3>
     <ul>
-      <li><b>testing/out 通过</b>：任务进入 archive 分支，小环结束。</li>
+      <li><b>test/out 通过</b>：任务进入 archive 分支，小环结束。</li>
       <li><b>rejected 到上限</b>：human_needed，结束。</li>
       <li><b>需求本身不正确</b>：human_needed，结束。</li>
     </ul>
@@ -678,12 +678,12 @@ log("task.claim", { taskId: task.id })</div>
       <li>调用 resume(from, feedback)；</li>
       <li>清失败计数，从指定节点重新进入小环。</li>
     </ul>
-    <div class="callout human">来源：prd/in 的“需求是否足够启动”判断，或 prd/out 的“PRD 与需求闭环”判断；由大环升级为 human_needed。</div>
+    <div class="callout human">来源：product/in 的“需求是否足够启动”判断，或 product/out 的“PRD 与需求闭环”判断；由大环升级为 human_needed。</div>
   `,
 
-  "node-prd": `
-    <div class="detail-kicker">Node · prd</div>
-    <h2>prd 节点 · 产品</h2>
+  "node-product": `
+    <div class="detail-kicker">Node · product</div>
+    <h2>product 节点 · 产品</h2>
     <table class="detail-table">
       <tr><th>阶段</th><th>做什么</th><th>判定</th></tr>
       <tr><td><b>in</b></td><td>读上游需求 / handoff；准备上下文</td><td>硬：输入存在、非空；软：需求是否足够启动；不足/矛盾 → 任务级 human_needed</td></tr>
@@ -703,7 +703,7 @@ log("task.claim", { taskId: task.id })</div>
       <li>是否新增了需求没要求的内容（scope drift）？</li>
       <li>验收标准是否可测试？</li>
     </ul>
-    <div class="flow"><span>out</span><i>→</i><span>passed：development/in</span><i>|</i><span>rejected：prd/do</span><i>|</i><span>到上限：human_needed</span></div>
+    <div class="flow"><span>out</span><i>→</i><span>passed：development/in</span><i>|</i><span>rejected：product/do</span><i>|</i><span>到上限：human_needed</span></div>
   `,
 
   "node-development": `
@@ -724,9 +724,9 @@ log("task.claim", { taskId: task.id })</div>
     <div class="callout">development/out 的范围判断由 LLM 完成。</div>
   `,
 
-  "node-testing": `
-    <div class="detail-kicker">Node · testing</div>
-    <h2>testing 节点 · 测试</h2>
+  "node-test": `
+    <div class="detail-kicker">Node · test</div>
+    <h2>test 节点 · 测试</h2>
     <table class="detail-table">
       <tr><th>阶段</th><th>做什么</th><th>判定</th></tr>
       <tr><td><b>in</b></td><td>读测试计划 / development handoff</td><td>硬：输入存在</td></tr>
@@ -748,7 +748,7 @@ log("task.claim", { taskId: task.id })</div>
     <p>archive 不属于小环节点，而是小环结束后的一个分支：交付后待确认。</p>
     <table class="detail-table">
       <tr><th>步骤</th><th>内容</th><th>谁做</th></tr>
-      <tr><td>小环结束</td><td>testing/out 通过，任务进入 archive 分支</td><td>流程</td></tr>
+      <tr><td>小环结束</td><td>test/out 通过，任务进入 archive 分支</td><td>流程</td></tr>
       <tr><td>待确认</td><td>人工确认交付物</td><td>人</td></tr>
       <tr><td>完成</td><td>确认后归档；人工确认就是交付结果</td><td>人</td></tr>
     </table>
@@ -895,7 +895,7 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !modal.hidden) closeDetail();
 });
 
-// 深链接：architecture.html#node-prd 直接打开对应细节；双击任何卡片也可打开。
+// 深链接：architecture.html#node-product 直接打开对应细节；双击任何卡片也可打开。
 const initialDetail = decodeURIComponent(location.hash.slice(1));
 if (initialDetail && DETAILS[initialDetail]) openDetail(initialDetail);
 </script>

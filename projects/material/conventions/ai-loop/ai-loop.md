@@ -95,7 +95,7 @@ pm-in -> pm-do -> pm-out          PRD 阶段
 
 节点由上层运行时按上表顺序调用。本仓只维护节点契约与审计协议，不包含调度器实现。
 
-`projects/flow-service/` 提供一个通用节点引擎参考：节点 `prd / development / testing / archive`，`in/do/out` 分别映射 `pm-* / dev-* / test-*`。
+`projects/flow-service/` 提供一个通用节点引擎参考：节点 `product / development / test / archive`，`in/do/out` 分别映射 `pm-* / dev-* / test-*`。
 
 运行时在初始化工作区时复制 `skills/ai-loop/` 下含 `SKILL.md` 的全部目录，并原样复制 `skills/shared/` 下的审查 Skill。
 

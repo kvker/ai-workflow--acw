@@ -66,21 +66,21 @@ curl -s -X POST http://127.0.0.1:13104/api/tasks/<taskId>/run
   id: 'default',
   name: '产品 → 研发 → 测试 → 归档',
   nodes: [
-    { id: 'prd', title: '产品', kind: 'work', inSkill: 'pm-in', doSkill: 'pm-do', outSkill: 'pm-out' },
+    { id: 'product', title: '产品', kind: 'work', inSkill: 'pm-in', doSkill: 'pm-do', outSkill: 'pm-out' },
     { id: 'development', title: '研发', kind: 'work', inSkill: 'dev-in', doSkill: 'dev-do', outSkill: 'dev-out' },
-    { id: 'testing', title: '测试', kind: 'work', inSkill: 'test-in', doSkill: 'test-do', outSkill: 'test-out' },
+    { id: 'test', title: '测试', kind: 'work', inSkill: 'test-in', doSkill: 'test-do', outSkill: 'test-out' },
     { id: 'archive', title: '归档', kind: 'manual' },
   ],
 }
 ```
 
-节点 ID 与物料库的节点 Skill 对齐：
+节点 ID 与 Skill 名称解耦；产物路径保持不变（如 `artifacts/prd.md`、`artifacts/testing-report.md`）：
 
 | 节点 | in | do | out |
 |------|----|----|-----|
-| `prd` | `pm-in` | `pm-do` | `pm-out` |
+| `product` | `pm-in` | `pm-do` | `pm-out` |
 | `development` | `dev-in` | `dev-do` | `dev-out` |
-| `testing` | `test-in` | `test-do` | `test-out` |
+| `test` | `test-in` | `test-do` | `test-out` |
 | `archive` | 人工 | 人工 | 人工 |
 
 替换节点时：

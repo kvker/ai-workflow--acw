@@ -31,7 +31,7 @@ test('normal task reaches archive and can be confirmed', async () => {
 
 test('soft rejection reworks the same node and then passes', async () => {
   await withHarness({
-    behavior: { reject: { 'task-2:prd/out': 1 } },
+    behavior: { reject: { 'task-2:product/out': 1 } },
     tasks: [makeTask('task-2', '软拦截任务', 'PRD 首次不合格，返工后通过。')],
   }, async (harness) => {
     await harness.worker.runUntilIdle();
@@ -39,17 +39,17 @@ test('soft rejection reworks the same node and then passes', async () => {
     const task = await harness.engine.getTask('task-2');
     assert.equal(task.status, 'archive');
     assert.equal(task.failedCount, 1);
-    const prdOut = harness.engine.handoffs.filter((handoff) => handoff.nodeId === 'prd' && handoff.action === 'out');
-    assert.equal(prdOut.length, 2);
-    assert.equal(prdOut[0]?.result, 'rejected');
-    assert.equal(prdOut[1]?.result, 'passed');
+    const productOut = harness.engine.handoffs.filter((handoff) => handoff.nodeId === 'product' && handoff.action === 'out');
+    assert.equal(productOut.length, 2);
+    assert.equal(productOut[0]?.result, 'rejected');
+    assert.equal(productOut[1]?.result, 'passed');
     assert.ok(harness.lines.some((line) => line.includes('"event":"artifact.soft.judge"')));
   });
 });
 
 test('failure limit becomes human_needed and resume clears the counter', async () => {
   await withHarness({
-    behavior: { reject: { 'task-3:testing/out': 3 } },
+    behavior: { reject: { 'task-3:test/out': 3 } },
     tasks: [makeTask('task-3', '失败上限任务', '测试报告连续被拒。')],
   }, async (harness) => {
     await harness.worker.runUntilIdle();
@@ -60,14 +60,14 @@ test('failure limit becomes human_needed and resume clears the counter', async (
     assert.ok(harness.lines.some((line) => line.includes('"event":"human.needed"')));
 
     await harness.engine.resume('task-3', {
-      from: 'testing/do',
+      from: 'test/do',
       feedback: 'fix the report',
     });
     const resumed = await harness.engine.getTask('task-3');
     assert.equal(resumed.status, 'pending');
     assert.equal(resumed.failedCount, 0);
     assert.equal(resumed.lastError, 'fix the report');
-    assert.equal(resumed.currentNodeId, 'testing');
+    assert.equal(resumed.currentNodeId, 'test');
     assert.equal(resumed.currentAction, 'do');
 
     await harness.worker.runUntilIdle();
@@ -78,16 +78,16 @@ test('failure limit becomes human_needed and resume clears the counter', async (
 
 test('hard gate rejects an empty artifact before the soft gate', async () => {
   await withHarness({
-    behavior: { emptyGenerate: { 'task-4:prd/do': 1 } },
+    behavior: { emptyGenerate: { 'task-4:product/do': 1 } },
     tasks: [makeTask('task-4', '硬拦截任务', '首次 PRD 为空。')],
   }, async (harness) => {
     await harness.worker.runUntilIdle();
 
     const task = await harness.engine.getTask('task-4');
     assert.equal(task.status, 'archive');
-    const prdOut = harness.engine.handoffs.filter((handoff) => handoff.nodeId === 'prd' && handoff.action === 'out');
-    assert.equal(prdOut.length, 2);
-    assert.equal(prdOut[0]?.result, 'rejected');
+    const productOut = harness.engine.handoffs.filter((handoff) => handoff.nodeId === 'product' && handoff.action === 'out');
+    assert.equal(productOut.length, 2);
+    assert.equal(productOut[0]?.result, 'rejected');
     assert.ok(harness.lines.some((line) => line.includes('"event":"artifact.hard.failed"')));
   });
 });
@@ -96,12 +96,12 @@ test('Intent is optional and LLM remains the judge', async () => {
   await withHarness({ tasks: [makeTask('task-5', 'Intent 可选', '验证 Intent 只作为提效。')] }, async (harness) => {
     await harness.worker.runUntilIdle();
 
-    const prdOut = harness.engine.handoffs.find((handoff) => handoff.nodeId === 'prd' && handoff.action === 'out');
-    const testingOut = harness.engine.handoffs.find((handoff) => handoff.nodeId === 'testing' && handoff.action === 'out');
-    assert.equal(prdOut?.outputs.intentUsed, true);
-    assert.equal(testingOut?.outputs.intentUsed, false);
-    assert.equal(prdOut?.outputs.judge, 'llm');
-    assert.equal(testingOut?.outputs.judge, 'llm');
+    const productOut = harness.engine.handoffs.find((handoff) => handoff.nodeId === 'product' && handoff.action === 'out');
+    const testOut = harness.engine.handoffs.find((handoff) => handoff.nodeId === 'test' && handoff.action === 'out');
+    assert.equal(productOut?.outputs.intentUsed, true);
+    assert.equal(testOut?.outputs.intentUsed, false);
+    assert.equal(productOut?.outputs.judge, 'llm');
+    assert.equal(testOut?.outputs.judge, 'llm');
   });
 });
 

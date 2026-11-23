@@ -87,7 +87,7 @@ export function createMockLlm(behavior: MockBehavior = {}): LlmService {
 }
 
 function generateArtifact(task: RuntimeTask, node: NodeDefinition): string {
-  if (node.id === 'prd') {
+  if (node.id === 'product') {
     return [
       `# ${task.title}`,
       '',

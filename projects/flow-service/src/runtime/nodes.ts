@@ -34,7 +34,7 @@ export const RUNTIME_NODE_BY_ID = new Map(RUNTIME_NODES.map((node) => [node.id, 
 export function createDefaultNodeSpecs(): NodeRuntimeSpec[] {
   return [
     {
-      node: requireNode('prd'),
+      node: requireNode('product'),
       artifact: {
         path: 'artifacts/prd.md',
         format: 'markdown',
@@ -62,7 +62,7 @@ export function createDefaultNodeSpecs(): NodeRuntimeSpec[] {
       useIntent: true,
     },
     {
-      node: requireNode('testing'),
+      node: requireNode('test'),
       artifact: {
         path: 'artifacts/testing-report.md',
         format: 'markdown',
@@ -98,7 +98,7 @@ async function runNodeAction(
   const { task, node } = input;
 
   if (action === 'in') {
-    if (node.id === 'prd') {
+    if (node.id === 'product') {
       if (!task.description.trim()) {
         return { result: 'needs_human', summary: 'requirement description is empty' };
       }

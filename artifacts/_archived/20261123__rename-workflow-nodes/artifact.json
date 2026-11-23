@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "20261123__rename-workflow-nodes",
+  "flowLevel": "L2",
+  "status": "archived",
+  "outcome": "completed",
+  "createdAt": "2026-11-23T06:00:00Z",
+  "updatedAt": "2026-11-23T06:09:14.258Z",
+  "parentArtifactId": null,
+  "deliverables": [
+    {
+      "kind": "deliverable",
+      "path": "projects/flow-service/src/domain/defaultWorkflow.ts",
+      "description": "默认工作流节点 ID 统一为 product / development / test / archive"
+    },
+    {
+      "kind": "deliverable",
+      "path": "background/architecture/architecture.html",
+      "description": "架构演示页节点标签与详情同步新 ID"
+    }
+  ]
+}

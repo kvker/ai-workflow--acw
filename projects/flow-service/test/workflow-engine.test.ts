@@ -25,7 +25,7 @@ test('示例工作流从产品推进到人工归档', async () => {
   assert.equal(created.state.status, 'pending');
 
   await engine.start(created.id);
-  for (const nodeId of ['prd', 'development', 'testing']) {
+  for (const nodeId of ['product', 'development', 'test']) {
     for (const action of ['in', 'do', 'out']) {
       const current = await engine.getTask(created.id);
       assert.equal(current.state.currentNodeId, nodeId);
@@ -63,8 +63,8 @@ test('出口拒绝回到 do 并累计返工次数', async () => {
   }
   const updated = await engine.getTask(task.id);
   assert.equal(calls, 4);
-  assert.equal(updated.state.reworkCounts.prd, 1);
-  assert.equal(updated.state.currentNodeId, 'prd');
+  assert.equal(updated.state.reworkCounts.product, 1);
+  assert.equal(updated.state.currentNodeId, 'product');
   assert.equal(updated.state.currentAction, 'out');
 });
 
@@ -94,7 +94,7 @@ test('非当前节点或非当前动作的 handoff 被拒绝', async () => {
     /does not match current node/,
   );
   const passed = await engine.submitHandoff(task.id, { result: 'passed', summary: 'ok' });
-  assert.equal(passed.handoff.nodeId, 'prd');
+  assert.equal(passed.handoff.nodeId, 'product');
   assert.equal(passed.task.state.currentAction, 'do');
 });
 

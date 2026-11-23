@@ -50,12 +50,12 @@ export class RuntimeEngine {
       title: input.title,
       description: input.description,
       status: 'pending',
-      currentNodeId: 'prd',
+      currentNodeId: 'product',
       currentAction: 'in',
       failedCount: 0,
       lastError: null,
       artifacts: {},
-      roundStartedAt: { prd: now },
+      roundStartedAt: { product: now },
     };
     await this.store.save(task);
     this.logger.event('task.created', { taskId: task.id, title: task.title });

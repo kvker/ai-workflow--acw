@@ -4,7 +4,7 @@ const workflow = {
   id: 'default',
   name: '需求 → 开发 → 验证 → 发布',
   nodes: [
-    { id: 'prd', title: '产品', kind: 'work', inSkill: 'pm-in', doSkill: 'pm-do', outSkill: 'pm-out' },
+    { id: 'product', title: '产品', kind: 'work', inSkill: 'pm-in', doSkill: 'pm-do', outSkill: 'pm-out' },
     { id: 'archive', title: '归档', kind: 'manual' },
   ],
 }
@@ -16,10 +16,10 @@ const task = {
   workflowId: 'default',
   state: {
     status: 'in_progress',
-    currentNodeId: 'prd',
+    currentNodeId: 'product',
     currentAction: 'do',
     blockedReason: null,
-    nodes: { prd: { status: 'in_progress', attempts: 2 } },
+    nodes: { product: { status: 'in_progress', attempts: 2 } },
     reworkCounts: {},
     failedCount: 0,
     nodeRoundStartedAt: {},
@@ -42,6 +42,6 @@ test('任务列表与详情展示工作流状态', async ({ page }) => {
   await expect(page.getByRole('heading', { name: '任务' })).toBeVisible()
   await page.getByRole('link', { name: '示例任务' }).click()
   await expect(page.getByRole('heading', { name: '示例任务' })).toBeVisible()
-  await expect(page.getByText('prd').first()).toBeVisible()
+  await expect(page.getByText('product').first()).toBeVisible()
   await expect(page.getByRole('button', { name: '执行当前动作' })).toBeVisible()
 })

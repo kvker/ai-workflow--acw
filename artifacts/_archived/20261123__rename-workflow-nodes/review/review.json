@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-11-23T06:09:02Z",
+  "conclusion": "PASS",
+  "criteria": [
+    {
+      "id": "AC-1",
+      "description": "默认工作流节点 ID 为 `product`、`development`、`test`、`archive`，引擎初始节点、运行时条件、mock 与测试一致。",
+      "status": "PASS",
+      "method": "源码检查 + 测试 + mock 运行",
+      "evidence": [
+        "defaultWorkflow.ts 节点 ID 为 product / development / test / archive",
+        "engine.ts 初始 currentNodeId 与 roundStartedAt 使用 product",
+        "nodes.ts、llm.ts 的节点条件改为 product；mock 行为键改为 product/out、test/out",
+        "16 个测试通过；mock 节点集合为 development / product / test"
+      ]
+    },
+    {
+      "id": "AC-2",
+      "description": "产物路径与 Skill 名称保持现状，`artifacts/prd.md`、`artifacts/testing-report.md`、`pm-*` 与 `test-*` 未被改名。",
+      "status": "PASS",
+      "method": "Diff 与路径检索",
+      "evidence": [
+        "nodes.ts 中产物路径仍为 artifacts/prd.md 与 artifacts/testing-report.md",
+        "defaultWorkflow.ts 的 Skill 名称仍为 pm-* / dev-* / test-*",
+        "README 明确节点 ID 与 Skill 名称、产物路径解耦"
+      ]
+    },
+    {
+      "id": "AC-3",
+      "description": "Web E2E mock 与架构演示页使用新节点 ID，产物展示仍为原路径。",
+      "status": "PASS",
+      "method": "文件检查 + 页面键检查",
+      "evidence": [
+        "dashboard.spec.ts 的 workflow、currentNodeId、nodes 键与断言改为 product",
+        "architecture.html 节点标签、详情键、节点/动作路径改为 product/test",
+        "演示页仍展示 artifacts/prd.md 与 testing-report.md",
+        "data-detail 与 DETAILS 键完全匹配，无外部资源"
+      ]
+    },
+    {
+      "id": "AC-4",
+      "description": "文档同步新节点 ID，历史归档保留旧 ID，物料库中关于 Flow Service 的说明已更新。",
+      "status": "PASS",
+      "method": "文档审阅",
+      "evidence": [
+        "flow-service README 与 runtime README 的节点序列已更新",
+        "ai-loop.md 的 Flow Service 节点说明改为 product / development / test / archive",
+        "docs/history 与 artifacts/_archived 保留旧 ID，未改写历史"
+      ]
+    },
+    {
+      "id": "AC-5",
+      "description": "Flow Service 类型检查与测试、Web lint/build、演示页结构检查通过，mock 事件序列与新节点一致。",
+      "status": "PASS",
+      "method": "命令执行",
+      "evidence": [
+        "flow-service typecheck、16 个测试、build、mock 全部通过",
+        "mock 输出 135 行，3 个任务归档，无 handler 错误",
+        "web lint 与 build 通过；演示页键与资源检查通过"
+      ]
+    }
+  ],
+  "unresolved": [],
+  "acceptance": null
+}

@@ -4,9 +4,9 @@ import { createRuntimeHarness, makeTask } from './harness';
  * Mock-only entry point.
  *
  * It proves the architecture flow end to end:
- *   1. normal task: prd -> development -> testing -> archive
- *   2. soft rejection: prd/out rejected once, then rework and pass
- *   3. failure limit: testing/out rejected 3 times -> human_needed -> resume
+ *   1. normal task: product -> development -> test -> archive
+ *   2. soft rejection: product/out rejected once, then rework and pass
+ *   3. failure limit: test/out rejected 3 times -> human_needed -> resume
  *
  * Every step is printed as one JSONL line. LLM / Intent are fake; see comments
  * in llm.ts / intent.ts for the real integration points.
@@ -16,8 +16,8 @@ async function main(): Promise<void> {
     echo: true,
     behavior: {
       reject: {
-        'task-2:prd/out': 1,
-        'task-3:testing/out': 3,
+        'task-2:product/out': 1,
+        'task-3:test/out': 3,
       },
     },
     tasks: [
@@ -53,8 +53,8 @@ async function main(): Promise<void> {
     });
 
     await harness.engine.resume('task-3', {
-      from: 'testing/do',
-      feedback: 'fix the test report and rerun testing',
+      from: 'test/do',
+      feedback: 'fix the test report and rerun test',
     });
     await harness.worker.runUntilIdle();
 

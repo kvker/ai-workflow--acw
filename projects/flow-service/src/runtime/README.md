@@ -29,9 +29,9 @@ pnpm --filter @ai-efficiency/flow-service run mock:dist
 
 mock 会依次跑三个任务，并打印 JSONL 日志：
 
-1. 正常任务：`prd → development → testing → archive`
-2. 软拦截任务：`prd/out` 首次 rejected，返工后通过
-3. 失败上限任务：`testing/out` 连续 rejected 3 次，进入 `human_needed`，人工 resume 后通过
+1. 正常任务：`product → development → test → archive`
+2. 软拦截任务：`product/out` 首次 rejected，返工后通过
+3. 失败上限任务：`test/out` 连续 rejected 3 次，进入 `human_needed`，人工 resume 后通过
 
 ## 结构
 
