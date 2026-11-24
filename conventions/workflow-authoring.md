@@ -7,48 +7,51 @@
 | 模式 | 适用场景 | 状态来源 | 是否需要门禁 |
 |------|----------|----------|--------------|
 | `manual` | 人主导，AI 辅助分析、建议、检查和执行 | `artifacts/` 固定产物 | 不需要强制门禁 |
-| `ai-loop` | 服务端按节点推进，需要自动重试、返工、阻断 | `workflow_state` + handoff | 需要 `in` / `out` 门禁 |
-| 混合 | 自动节点 + 人工节点（如归档/验收） | 两者兼有 | 自动节点有门禁，人工节点可跳过 |
+| `ai-loop` | 服务端按平级 Flow 顺序推进，需要自动重试、返工、阻断 | `workflow_state` + handoff | 需要 `in` / `out` 门禁 |
+| 混合 | 自动 Flow + 人工交付/发布 | 两者兼有 | 自动 Flow 有门禁，人工交付不进入 in / do / out |
 
 先写清楚：谁主导、状态放哪里、失败如何处理。不要同时用两套状态源。
 
 ## 1. 定义 Flow 与 Node
 
-一条工作流由若干 Flow 组成，每个 Flow 包含顺序节点。节点有三种动作：
-
-- `in`：进入门禁，检查上游是否完成、输入是否齐全。
-- `do`：执行动作，通常调用一个 Skill。
-- `out`：出口门禁，检查产物、范围、质量，决定通过/返工/阻断。
-
-最小定义示例：
+一条工作流可以由多个**平级 Flow** 组成；每个 Flow 内部按节点顺序执行 `in → do → out`。示例是三个平级 Flow，按 `product → development → test` 顺序执行：
 
 ```yaml
-id: delivery
-nodes:
-  - id: prd
-    kind: work
-    in: pm-in
-    do: pm-do
-    out: pm-out
+flows:
+  - id: product            # 原 prd
+    nodes:
+      - id: product
+        kind: work
+        in: pm-in
+        do: pm-do
+        out: pm-out
   - id: development
-    kind: work
-    in: dev-in
-    do: dev-do
-    out: dev-out
-  - id: testing
-    kind: work
-    in: test-in
-    do: test-do
-    out: test-out
-  - id: archive
-    kind: manual
+    nodes:
+      - id: development
+        kind: work
+        in: dev-in
+        do: dev-do
+        out: dev-out
+  - id: test               # 原 testing
+    nodes:
+      - id: test
+        kind: work
+        in: test-in
+        do: test-do
+        out: test-out
 ```
+
+`archive` 不写入 Flow 或 Node；它是独立生命周期标签，见第 4 节。
+
+示例中每个 Flow 包含一个执行节点，Flow ID 与节点 ID 同名；多节点 Flow 仍按节点顺序执行。
+
+“平级”指层级相同，不等于并发；三个 Flow 之间按显式顺序推进。
 
 要求：
 
-- 节点 ID 稳定、短、小写连字符；一旦被状态或产物引用，不要随意改名。
-- `manual` 节点不配置 Skill，由人工动作完成。
-- 节点顺序决定状态推进；不要把顺序藏在多个 Skill 里。
+- Flow ID 稳定、短、小写连字符；三个平级 Flow 按显式顺序执行（`product → development → test`），顺序不藏在 Skill 里。
+- 节点 ID 稳定；Flow 内部节点顺序决定 `in / do / out` 推进。
+- `manual` 节点不配置 Skill，由人工动作完成；archive 不是 manual 节点。
 - 工作流定义只描述结构，不写业务规则；业务规则放在门禁或调用方。
 
 ## 2. 定义 Skill
@@ -120,7 +123,7 @@ description: 根据原始需求生成正式需求文档。
 
 - 文件名固定：`artifacts/{nodeId}-handoff.json` 与 `.md`。
 - JSON 是机器契约，Markdown 是给人看的摘要；不要只写 Markdown。
-- 每个节点只写自己的 handoff；下游只读上游 handoff，不猜状态。
+- 每个节点只写自己的 handoff；下游 Flow / 节点只读上游 handoff，不猜状态。
 - `result` 使用固定枚举（如 `passed` / `rejected` / `needs_human` / `error`）。
 - 门禁失败要写清原因和建议动作，不能只写“失败”。
 
@@ -130,17 +133,18 @@ description: 根据原始需求生成正式需求文档。
 
 | 字段 | 含义 |
 |------|------|
-| `currentNodeId` | 当前节点 |
-| `currentAction` | `in` / `do` / `out` |
-| `blockedReason` | 阻断原因；为空表示未阻断 |
-| `failedCount` | 技术失败次数 |
-| `reworkCounts` | 业务返工次数（按节点） |
-| `nodeRoundStartedAt` | 当前轮次开始时间，用于判断审查产物是否过期 |
+| `flows` | 三个平级 Flow 的执行状态；每个 Flow 维护 `currentNodeId`、`currentAction`、`failedCount`、`reworkCounts`、`blockedReason` |
+| `automationComplete` | 三个 Flow 全部完成时为 `true`；test Flow 完成即自动置位，自动流程结束 |
+| `archive.status` | 独立生命周期：`pending` → `delivered` → `published`；不参与 `in / do / out` |
+| `archived` | 派生语义：`archive.status` 为 `delivered` 或 `published` |
+| `published` | 派生语义：`archive.status` 为 `published` |
 
 要求：
 
 - 状态是唯一执行事实源；`snapshot.json` 一类文件只做投影，不做权威。
-- 技术失败与业务返工分开计数；任意成功步骤后清零技术失败。
+- `automationComplete`、`archived`、`published` 是三种不同完成语义，不能互相替代。
+- 归档泳道由 `archive.status` 派生，不建 archive 节点，也不执行 archive 的 `in / do / out`。
+- 技术失败与业务返工按 Flow 分开计数；任意成功步骤后清零技术失败。
 - 阻断不等于失败；阻断要能人工恢复。
 - 状态写入必须幂等或可重放；不要依赖内存中的临时状态。
 
@@ -205,30 +209,39 @@ description: 根据原始需求生成正式需求文档。
 
 一条新工作流至少验证：
 
-- [ ] 工作流定义能加载，节点顺序正确。
-- [ ] 每个节点的 `in` / `do` / `out` 都有对应 Skill 或人工动作。
-- [ ] 每个节点能写出合法 handoff。
+- [ ] 工作流定义能加载，三个 Flow 与 Flow 内节点顺序正确。
+- [ ] 每个 Flow 的 `in` / `do` / `out` 都有对应 Skill 或人工动作。
+- [ ] 每个执行节点能写出合法 handoff。
 - [ ] 出口门禁能区分通过、返工、阻断。
 - [ ] 失败重试与阻断恢复可用。
 - [ ] 工作区产物落位符合白名单。
 - [ ] 人工模式与自动模式的状态不互相覆盖。
 - [ ] 从干净工作区能跑通一条最小示例。
+- [ ] test Flow 完成后 `automationComplete` 为 `true`，archive 状态仍独立推进。
 - [ ] 业务属性扫描无未豁免命中。
 - [ ] 文档中的路径与实际结构一致。
 
-## 9. 示例：产品 → 研发 → 测试 → 归档
+## 9. 示例：三个平级 Flow + archive 生命周期
 
 ```text
-prd/in -> prd/do -> prd/out
-  -> development/in -> development/do -> development/out
-  -> testing/in -> testing/do -> testing/out
-  -> archive (manual)
+Flow product（原 prd）      product/in -> product/do -> product/out
+  ↓
+Flow development             development/in -> development/do -> development/out
+  ↓
+Flow test（原 testing）      test/in -> test/do -> test/out
+  ↓
+automationComplete
+archive 生命周期（独立标签）  pending -> delivered -> published
 ```
 
-- `prd/do` 读取 `background/raw/`，写 `artifacts/prd.md`。
-- `development/do` 读取 `artifacts/prd.md`，在 `repos/` 实现，写 `artifacts/development-handoff.json`。
-- `testing/do` 读取实现和 PRD，运行检查，写 `artifacts/testing-handoff.json`。
-- `archive` 是人工节点，确认归档条件后完成，不调用 Skill。
+三个 Flow 平级，但按 `product → development → test` 顺序推进。
+
+- product Flow 读取 `background/raw/`，写 `artifacts/prd.md`。
+- development Flow 读取上游输入，在 `repos/` 实现，写 `artifacts/development-handoff.json`。
+- test Flow 读取实现和 PRD，运行检查，写 `artifacts/testing-handoff.json`。
+- test/out 通过后自动流程结束，`automationComplete = true`；不执行 archive 节点。
+- archive 是独立生命周期：`pending` 未交付，`delivered` 已归档，`published` 已发布。
+- 归档泳道由 `archive.status` 派生；`archived` 与 `published` 不等于 `automationComplete`。
 
 这条示例只依赖本地文件、本地仓库（如 Git）和 fake Skill；接入真实 AI 或外部系统时，通过适配器替换，不改工作流结构。
 
@@ -241,5 +254,6 @@ prd/in -> prd/do -> prd/out
 | 状态存在内存或 `snapshot.json` | 重启丢状态、外部投影被当权威 | 持久化 `workflow_state` |
 | 原始需求写进 `artifacts/` | 需求源被阶段产物污染 | 只放 `background/raw/` |
 | 每个节点自己定义文件路径 | 结构漂移 | 统一在工作区 `artifacts/AGENTS.md` 白名单 |
+| 把 archive 当节点或分支 | 自动流程无法结束、状态重复 | archive 只做生命周期标签，不进入 in / do / out |
 | 核心直接调用内部系统 | 无法开源、无法本地运行 | 端口 + 适配器 |
 | 物料全量注入 | 工作区膨胀、上下文污染 | 按工作流和节点按需注入 |

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "20261124__parallel-flows-archive-lifecycle",
+  "flowLevel": "L2",
+  "status": "archived",
+  "outcome": "completed",
+  "createdAt": "2026-11-24T05:35:00Z",
+  "updatedAt": "2026-11-24T05:45:09.168Z",
+  "parentArtifactId": null,
+  "deliverables": [
+    {
+      "kind": "deliverable",
+      "path": "conventions/workflow-authoring.md",
+      "description": "三条平级 Flow 与 archive 独立生命周期的状态、完成语义和示意"
+    },
+    {
+      "kind": "deliverable",
+      "path": "background/architecture/architecture.html",
+      "description": "架构演示页同步平级 Flow、automationComplete 与 archive 生命周期"
+    }
+  ]
+}

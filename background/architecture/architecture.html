@@ -139,6 +139,7 @@
     gap: 8px;
   }
   .arrow { color: #9db0c9; text-align: center; font-size: 18px; }
+  .node-arrow { align-self: center; color: #b6a3dc; font-size: 14px; }
 
   .card {
     position: relative;
@@ -240,7 +241,6 @@
   .badge.soft { color: var(--soft); border-color: rgba(109,63,209,.3); background: #f5f0ff; }
   .badge.human { color: var(--human); border-color: rgba(161,92,0,.3); background: #fff8ec; }
   .badge.log { color: var(--log); border-color: rgba(15,122,79,.3); background: #effaf4; }
-  .node-arrow { align-self: center; color: #b6a3dc; font-size: 14px; }
 
   .rework-line {
     margin-top: 8px;
@@ -292,8 +292,27 @@
     color: var(--dim);
     font-size: 11px;
   }
-  .archive-branch { border-color: rgba(11,111,143,.3); background: #f4fbfd; }
-  .archive-branch .branch-title { color: var(--archive); }
+  .automation-complete { border-color: rgba(15,122,79,.3); background: #f4fbf8; }
+  .automation-complete .branch-title { color: var(--log); }
+  .lifecycle {
+    margin-top: 10px;
+    padding: 12px 14px;
+    border: 1px solid rgba(11,111,143,.3);
+    border-radius: 14px;
+    background: #f4fbfd;
+    cursor: pointer;
+  }
+  .lifecycle .branch-title { color: var(--archive); }
+  .lifecycle-flow { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .lifecycle-flow span {
+    padding: 3px 8px;
+    border: 1px solid rgba(11,111,143,.2);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--archive);
+    font-size: 10px;
+  }
+  .lifecycle-flow i { font-style: normal; color: var(--dim); }
   .human-needed {
     border-color: rgba(161,92,0,.35);
     background: #fffaf1;
@@ -466,9 +485,9 @@
 
 <header class="topbar">
   <div>
-    <div class="eyebrow">Architecture review · 2026-11-23</div>
+    <div class="eyebrow">Architecture review · 2026-11-24</div>
     <h1>流程架构总览</h1>
-    <p class="sub">大环 TaskWorker · 小环 FlowRunner · 普通 SkillRegistry · Log-only</p>
+    <p class="sub">大环 TaskWorker · 三个平级 Flow · archive 生命周期 · Log-only</p>
   </div>
   <div class="legend">
     <span class="chip hard">硬拦截 · 代码</span>
@@ -479,7 +498,7 @@
 </header>
 
 <div class="hint">
-  <b>双击任意卡片</b>查看细节（大环、小环、节点、门禁、LLM、human 分支）。Esc 关闭。
+  <b>双击任意卡片</b>查看细节（大环、三个 Flow、archive 生命周期、门禁、LLM、human 分支）。Esc 关闭。
   流程事件打印为 JSONL。
 </div>
 
@@ -499,15 +518,15 @@
       </div>
       <div class="arrow">→</div>
 
-      <div class="small-loop" data-detail="small-loop" title="双击查看小环细节">
+      <div class="small-loop" data-detail="three-flows" title="双击查看三个平级 Flow">
         <div class="small-head">
-          <span class="loop-kicker small">小环</span>
-          FlowRunner
-          <span class="muted">node / action 循环</span>
+          <span class="loop-kicker small">平级 Flow</span>
+          product / development / test
+          <span class="muted">顺序执行 · product → development → test</span>
         </div>
         <div class="nodes">
-          <div class="node" data-detail="node-product" title="双击查看 product 节点">
-            <div class="node-title">product <small>产品</small></div>
+          <div class="node" data-detail="node-product" title="双击查看 product Flow">
+            <div class="node-title">product <small>原 prd</small></div>
             <div class="node-art">artifacts/prd.md</div>
             <div class="node-flow">in → do → out</div>
             <div class="node-badges">
@@ -516,7 +535,7 @@
             </div>
           </div>
           <div class="node-arrow">→</div>
-          <div class="node" data-detail="node-development" title="双击查看 development 节点">
+          <div class="node" data-detail="node-development" title="双击查看 development Flow">
             <div class="node-title">development <small>开发</small></div>
             <div class="node-art">development-handoff.json</div>
             <div class="node-flow">in → do → out</div>
@@ -526,8 +545,8 @@
             </div>
           </div>
           <div class="node-arrow">→</div>
-          <div class="node" data-detail="node-test" title="双击查看 test 节点">
-            <div class="node-title">test <small>测试</small></div>
+          <div class="node" data-detail="node-test" title="双击查看 test Flow">
+            <div class="node-title">test <small>原 testing</small></div>
             <div class="node-art">testing-report.md</div>
             <div class="node-flow">in → do → out</div>
             <div class="node-badges">
@@ -536,23 +555,31 @@
             </div>
           </div>
         </div>
-        <div class="rework-line">rework：out rejected → do / in；连续失败 → human_needed</div>
+        <div class="rework-line">Flow 内 rework：out rejected → do / in；连续失败 → human_needed</div>
       </div>
     </div>
 
-    <div class="branch-label">小环结束后</div>
+    <div class="branch-label">自动流程结束</div>
     <div class="branch-row">
-      <div class="card archive-branch" data-detail="archive-branch" title="双击查看 archive">
-        <div class="branch-title"><span class="dot"></span><b>archive</b><span class="badge human">待确认</span></div>
-        <div class="card-sub" style="margin-top:7px">交付后待确认</div>
-        <div class="mini">人工确认 → 归档</div>
+      <div class="card automation-complete" data-detail="automation-complete" title="双击查看 automationComplete">
+        <div class="branch-title"><span class="dot"></span><b>automationComplete</b><span class="badge soft">自动结束</span></div>
+        <div class="card-sub" style="margin-top:7px">三个 Flow 完成；test 完成即触发</div>
+        <div class="mini">不等于 archived / published</div>
       </div>
-      <div class="branch-or">或</div>
+      <div class="branch-or">/</div>
       <div class="card human-needed" data-detail="human-needed" title="双击查看 human_needed">
         <div class="branch-title"><span class="dot"></span><b>human_needed</b><span class="badge human">异常升级</span></div>
-        <div class="card-sub" style="margin-top:7px">任务卡住 / 需求本身不正确</div>
+        <div class="card-sub" style="margin-top:7px">某个 Flow 卡住 / 需求本身不正确</div>
         <div class="mini">停任务 · 人改需求或给方向 · resume</div>
       </div>
+    </div>
+
+    <div class="lifecycle" data-detail="archive-lifecycle" title="双击查看 archive 生命周期">
+      <div class="branch-title"><span class="dot"></span><b>archive</b><span class="badge human">独立生命周期</span></div>
+      <div class="lifecycle-flow">
+        <span>pending</span><i>→</i><span>delivered</span><i>→</i><span>published</span>
+      </div>
+      <div class="mini">不参与 in / do / out；归档泳道由 archive 状态派生</div>
     </div>
 
     <div class="loopback" data-detail="next" title="双击查看循环与 sleep">
@@ -579,11 +606,11 @@
     </div>
     <div class="side-card registry" data-detail="registry" title="双击查看 SkillRegistry">
       <h3><span class="icon">▤</span> SkillRegistry</h3>
-      <p>节点的 in / do / out 由 registry 中的 handler 实现；普通 Map，无插件框架。</p>
+      <p>Flow 的 in / do / out 由 registry 中的 handler 实现；普通 Map，无插件框架。</p>
     </div>
     <div class="side-card log" data-detail="log" title="双击查看日志">
       <h3><span class="icon">≡</span> Log-only</h3>
-      <p>流程事件打印为 JSONL：run / task / node / gate / judge / human。</p>
+      <p>流程事件打印为 JSONL：run / task / flow / gate / judge / automation / archive。</p>
     </div>
   </aside>
 </main>
@@ -601,22 +628,31 @@ const DETAILS = {
   "big-loop": `
     <div class="detail-kicker">Big loop</div>
     <h2>大环 · TaskWorker</h2>
-    <p>单 worker 领取任务，交给小环推进；小环结束后分为 archive 或 human_needed。</p>
-    <div class="flow"><span>领取任务</span><i>→</i><span>小环 FlowRunner</span><i>→</i><span>小环结束</span><i>→</i><span>archive / human_needed</span><i>→</i><span>下一个 / sleep</span><i>↺</i></div>
+    <p>单 worker 领取任务，按 product → development → test 顺序启动三个平级 Flow；test Flow 完成即 automationComplete，archive 是独立生命周期标签。</p>
+    <div class="flow"><span>领取任务</span><i>→</i><span>启动 product / development / test</span><i>→</i><span>三个 Flow 完成</span><i>→</i><span>automationComplete</span><i>→</i><span>下一个 / sleep</span><i>↺</i></div>
     <h3>职责</h3>
     <ul>
       <li><b>领取</b>：claimNext 返回 task 或 null；null 时 sleep。</li>
-      <li><b>驱动</b>：把任务交给小环，直到小环结束。</li>
-      <li><b>结束分支</b>：archive 待确认 / human_needed 待人工；然后下一个 / sleep。</li>
+      <li><b>启动</b>：按 product → development → test 顺序启动三个平级 Flow；Flow 内按 in / do / out 推进。</li>
+      <li><b>结束</b>：test Flow 完成即 automationComplete；human_needed 单独处理。</li>
     </ul>
-    <h3>结束分支</h3>
+    <h3>状态字段</h3>
     <table class="detail-table">
-      <tr><th>分支</th><th>含义</th><th>人工动作</th></tr>
-      <tr><td><b>archive</b></td><td>交付后待确认</td><td>确认后归档</td></tr>
-      <tr><td><b>human_needed</b></td><td>任务卡住 / 需求本身不正确</td><td>修正后 resume</td></tr>
+      <tr><th>字段</th><th>含义</th></tr>
+      <tr><td><b>flows</b></td><td>三个平级 Flow 的执行状态</td></tr>
+      <tr><td><b>automationComplete</b></td><td>三个 Flow 完成；test 完成即置位</td></tr>
+      <tr><td><b>archive.status</b></td><td>pending → delivered → published</td></tr>
+      <tr><td><b>archived / published</b></td><td>由 archive.status 派生</td></tr>
     </table>
-    <div class="callout">日志：task.claim / node.* / artifact.* / human.needed / run.end。</div>
-  `,
+    <h3>完成语义</h3>
+    <table class="detail-table">
+      <tr><th>语义</th><th>含义</th></tr>
+      <tr><td><b>automationComplete</b></td><td>三个 Flow 完成，自动流程结束；不表示已归档或已发布</td></tr>
+      <tr><td><b>archived</b></td><td>archive.status 为 delivered 或 published，任务进入归档泳道</td></tr>
+      <tr><td><b>published</b></td><td>archive.status 为 published，发布完成</td></tr>
+    </table>
+    <div class="callout">archive 不是节点，不参与 in / do / out；归档泳道由 archive.status 派生。</div>
+`,
 
   "claim": `
     <div class="detail-kicker">Big loop · step 1</div>
@@ -631,21 +667,21 @@ if (!task) { await sleep(interval); continue }
 log("task.claim", { taskId: task.id })</div>
   `,
 
-  "small-loop": `
-    <div class="detail-kicker">Inner loop</div>
-    <h2>小环 · FlowRunner</h2>
-    <p>对一个任务持续调用 <b>WorkflowEngine.step</b>，直到任务不能推进。</p>
-    <div class="flow"><span>读当前 node/action</span><i>→</i><span>step</span><i>→</i><span>passed?</span><i>→</i><span>下一动作 / 下一节点</span></div>
+  "three-flows": `
+    <div class="detail-kicker">Execution flows</div>
+    <h2>三个平级 Flow</h2>
+    <p>product / development / test 是三个平级执行 Flow，按顺序推进；每个 Flow 内按 in → do → out 执行。</p>
+    <div class="flow"><span>product</span><i>→</i><span>development</span><i>→</i><span>test</span><i>→</i><span>automationComplete</span></div>
     <h3>停条件</h3>
     <ul>
-      <li><b>test/out 通过</b>：任务进入 archive 分支，小环结束。</li>
-      <li><b>rejected 到上限</b>：human_needed，结束。</li>
-      <li><b>需求本身不正确</b>：human_needed，结束。</li>
+      <li><b>Flow 完成</b>：本 Flow 的 out 通过后结束；三个 Flow 全部完成 → automationComplete。</li>
+      <li><b>rejected 到上限</b>：该 Flow 进入 human_needed。</li>
+      <li><b>需求本身不正确</b>：human_needed。</li>
     </ul>
     <h3>rework</h3>
-    <p>out 的硬 / 软拦截 rejected 时，回到同节点的 do（或 in），失败计数 +1；未到上限继续小环，到上限升级为 human_needed。</p>
-    <div class="callout">小环只负责推进；任务调度和人工升级在大环。</div>
-  `,
+    <p>Flow 内 out 的硬 / 软拦截 rejected 时，回到本 Flow 的 do（或 in），失败计数 +1；未到上限继续，到上限升级为 human_needed。</p>
+    <div class="callout">三个 Flow 平级，但按固定顺序推进；archive 不在 Flow 内。</div>
+`,
 
   "next": `
     <div class="detail-kicker">Big loop · continue</div>
@@ -665,32 +701,32 @@ log("task.claim", { taskId: task.id })</div>
   `,
 
   "human-needed": `
-    <div class="detail-kicker">End branch · human</div>
+    <div class="detail-kicker">Human escalation</div>
     <h2>human_needed</h2>
-    <p>大环发现任务不能自动推进：</p>
+    <p>某个 Flow 或任务不能自动推进时升级为 human_needed：</p>
     <ul>
-      <li><b>卡住</b>：失败计数到上限、同节点连续 rework、多个节点长期无进展。</li>
+      <li><b>卡住</b>：失败计数到上限、同一 Flow 连续 rework、多个 Flow 长期无进展。</li>
       <li><b>需求本身不正确</b>：需求矛盾、不可执行，或 PRD 与需求无法闭环。</li>
     </ul>
     <h3>人工动作</h3>
     <ul>
       <li>改需求 / 补上下文 / 给修复方向；</li>
       <li>调用 resume(from, feedback)；</li>
-      <li>清失败计数，从指定节点重新进入小环。</li>
+      <li>清失败计数，从指定 Flow / 动作重新进入。</li>
     </ul>
-    <div class="callout human">来源：product/in 的“需求是否足够启动”判断，或 product/out 的“PRD 与需求闭环”判断；由大环升级为 human_needed。</div>
-  `,
+    <div class="callout human">来源：product Flow 的需求判断或 PRD 闭环判断；由大环升级为 human_needed。</div>
+`,
 
   "node-product": `
-    <div class="detail-kicker">Node · product</div>
-    <h2>product 节点 · 产品</h2>
+    <div class="detail-kicker">Flow · product</div>
+    <h2>product Flow · 产品</h2>
     <table class="detail-table">
-      <tr><th>阶段</th><th>做什么</th><th>判定</th></tr>
-      <tr><td><b>in</b></td><td>读上游需求 / handoff；准备上下文</td><td>硬：输入存在、非空；软：需求是否足够启动；不足/矛盾 → 任务级 human_needed</td></tr>
+      <tr><th>动作</th><th>做什么</th><th>判定</th></tr>
+      <tr><td><b>in</b></td><td>读上游需求 / handoff；准备上下文</td><td>硬：输入存在、非空；软：需求是否足够启动；不足/矛盾 → human_needed</td></tr>
       <tr><td><b>do</b></td><td>LLM 生成 PRD</td><td>不判定</td></tr>
       <tr><td><b>out</b></td><td>检查 <b>artifacts/prd.md</b></td><td>硬 + 软，见下</td></tr>
     </table>
-    <div class="callout human">需求不足/矛盾时，升级为任务级 human_needed；LLM 给出判断信号，由大环升级。</div>
+    <div class="callout human">需求不足/矛盾时升级为 human_needed；LLM 给出判断信号，由大环升级。</div>
     <h3>out 三步</h3>
     <ol>
       <li><b>硬拦截</b>：文件存在、非空；</li>
@@ -703,14 +739,14 @@ log("task.claim", { taskId: task.id })</div>
       <li>是否新增了需求没要求的内容（scope drift）？</li>
       <li>验收标准是否可测试？</li>
     </ul>
-    <div class="flow"><span>out</span><i>→</i><span>passed：development/in</span><i>|</i><span>rejected：product/do</span><i>|</i><span>到上限：human_needed</span></div>
-  `,
+    <div class="flow"><span>out</span><i>→</i><span>passed：Flow 完成</span><i>|</i><span>rejected：product/do</span><i>|</i><span>到上限：human_needed</span></div>
+`,
 
   "node-development": `
-    <div class="detail-kicker">Node · development</div>
-    <h2>development 节点 · 开发</h2>
+    <div class="detail-kicker">Flow · development</div>
+    <h2>development Flow · 开发</h2>
     <table class="detail-table">
-      <tr><th>阶段</th><th>做什么</th><th>判定</th></tr>
+      <tr><th>动作</th><th>做什么</th><th>判定</th></tr>
       <tr><td><b>in</b></td><td>读 PRD / 上游 handoff；准备目标上下文</td><td>硬：输入存在；软：上游是否可用</td></tr>
       <tr><td><b>do</b></td><td>LLM 生成变更说明 / 代码（spike 可 fake）</td><td>不判定</td></tr>
       <tr><td><b>out</b></td><td>检查 <b>development-handoff.json</b></td><td>硬 + 软</td></tr>
@@ -721,14 +757,15 @@ log("task.claim", { taskId: task.id })</div>
       <li><b>硬</b>：声明变更与实际产物不矛盾；</li>
       <li><b>软</b>：变更是否覆盖 PRD 范围、是否有范围外改动。</li>
     </ol>
+    <div class="flow"><span>out</span><i>→</i><span>passed：Flow 完成</span><i>|</i><span>rejected：development/do</span></div>
     <div class="callout">development/out 的范围判断由 LLM 完成。</div>
-  `,
+`,
 
   "node-test": `
-    <div class="detail-kicker">Node · test</div>
-    <h2>test 节点 · 测试</h2>
+    <div class="detail-kicker">Flow · test</div>
+    <h2>test Flow · 测试</h2>
     <table class="detail-table">
-      <tr><th>阶段</th><th>做什么</th><th>判定</th></tr>
+      <tr><th>动作</th><th>做什么</th><th>判定</th></tr>
       <tr><td><b>in</b></td><td>读测试计划 / development handoff</td><td>硬：输入存在</td></tr>
       <tr><td><b>do</b></td><td>LLM 生成测试报告（spike 可 fake）</td><td>不判定</td></tr>
       <tr><td><b>out</b></td><td>检查 <b>testing-report.md</b></td><td>硬 + 软</td></tr>
@@ -739,21 +776,39 @@ log("task.claim", { taskId: task.id })</div>
       <li><b>硬</b>：测试结论字段合法；</li>
       <li><b>软</b>：报告是否与 PRD / 验收标准闭环。</li>
     </ol>
-    <div class="callout">runtime_* / manual_* / 真机 / 联调只记录，不作为自动阻断项；内容问题才走软拦截。</div>
+    <div class="flow"><span>out</span><i>→</i><span>passed：automationComplete</span><i>|</i><span>rejected：test/do</span></div>
+    <div class="callout">test Flow 完成即自动流程结束；runtime_* / manual_* / 真机 / 联调只记录，不作为自动阻断项。</div>
+`,
+
+  "automation-complete": `
+    <div class="detail-kicker">Completion</div>
+    <h2>automationComplete</h2>
+    <p>三个平级 Flow 全部完成时置为 true；test Flow 完成即自动流程结束，不执行 archive 节点。</p>
+    <div class="flow"><span>product 完成</span><i>+</i><span>development 完成</span><i>+</i><span>test 完成</span><i>→</i><span>automationComplete</span></div>
+    <h3>三种完成语义</h3>
+    <table class="detail-table">
+      <tr><th>语义</th><th>含义</th></tr>
+      <tr><td><b>automationComplete</b></td><td>自动执行结束，不代表已归档或已发布</td></tr>
+      <tr><td><b>archived</b></td><td>archive.status 为 delivered 或 published</td></tr>
+      <tr><td><b>published</b></td><td>archive.status 为 published</td></tr>
+    </table>
+    <div class="callout">test 完成即 automationComplete；归档泳道独立推进。</div>
   `,
 
-  "archive-branch": `
-    <div class="detail-kicker">End branch · archive</div>
-    <h2>archive · 交付后待确认</h2>
-    <p>archive 不属于小环节点，而是小环结束后的一个分支：交付后待确认。</p>
+  "archive-lifecycle": `
+    <div class="detail-kicker">Lifecycle · archive</div>
+    <h2>archive 生命周期</h2>
+    <p>archive 不是节点，也不是测试后的分支；它是独立生命周期标签，不参与 in / do / out。</p>
+    <div class="flow"><span>pending</span><i>→</i><span>delivered</span><i>→</i><span>published</span></div>
+    <h3>状态与完成语义</h3>
     <table class="detail-table">
-      <tr><th>步骤</th><th>内容</th><th>谁做</th></tr>
-      <tr><td>小环结束</td><td>test/out 通过，任务进入 archive 分支</td><td>流程</td></tr>
-      <tr><td>待确认</td><td>人工确认交付物</td><td>人</td></tr>
-      <tr><td>完成</td><td>确认后归档；人工确认就是交付结果</td><td>人</td></tr>
+      <tr><th>archive.status</th><th>含义</th><th>完成语义</th></tr>
+      <tr><td><b>pending</b></td><td>自动流程完成，但尚未交付</td><td>automationComplete 可为 true</td></tr>
+      <tr><td><b>delivered</b></td><td>已交付 / 归档</td><td>archived = true</td></tr>
+      <tr><td><b>published</b></td><td>已发布</td><td>archived + published = true</td></tr>
     </table>
-    <div class="callout human">archive 与 human_needed 并列：要么需要人工，要么归档。</div>
-  `,
+    <div class="callout">归档泳道由 archive.status 派生；automationComplete、archived、published 是三种不同完成语义。</div>
+`,
 
   "hard-gate": `
     <div class="detail-kicker">Gate · hard</div>
@@ -825,16 +880,16 @@ intent.judge({ input, questions, maxInputTokens: 32000 })</div>
   "registry": `
     <div class="detail-kicker">Handler runtime</div>
     <h2>SkillRegistry</h2>
-    <p>节点的 in / do / out 由 registry 中的 handler 实现；运行期是一次 Map 查表。</p>
+    <p>Flow 的 in / do / out 由 registry 中的 handler 实现；运行期是一次 Map 查表。</p>
     <div class="flow"><span>RuntimeEngine.step</span><i>→</i><span>RegistrySkillRunner</span><i>→</i><span>SkillRegistry</span><i>→</i><span>节点 handler</span><i>→</i><span>in / do / out</span></div>
     <h3>注册与解析</h3>
     <ul>
-      <li>启动时按节点的 inSkill / doSkill / outSkill 注册 handler。</li>
+      <li>启动时按 Flow / 节点的 inSkill / doSkill / outSkill 注册 handler。</li>
       <li>运行期只按 skill 名查表，没有插件框架和动态装配。</li>
       <li>close() 清空 registry；没有外部依赖。</li>
     </ul>
-    <div class="callout">SkillRegistry 只负责 handler 注册与解析；大环、小环和任务状态由 TaskWorker / FlowRunner / RuntimeEngine 负责。</div>
-  `,
+    <div class="callout">SkillRegistry 只负责 handler 注册与解析；大环、Flow 和任务状态由 TaskWorker / FlowRunner / RuntimeEngine 负责。</div>
+`,
 
   "log": `
     <div class="detail-kicker">Observability</div>
@@ -843,24 +898,27 @@ intent.judge({ input, questions, maxInputTokens: 32000 })</div>
     <h3>事件</h3>
     <div class="code">run.start
 task.claim
-node.enter
+flow.enter
 action.start
 artifact.hard.check
 artifact.soft.judge
 artifact.write
 node.result
+automation.complete
+archive.status.changed
 human.needed
 task.resume
 run.end</div>
     <h3>关键字段</h3>
     <ul>
-      <li>runId / taskId / node / action；</li>
+      <li>runId / taskId / flow / node / action；</li>
+      <li>archive.status: pending / delivered / published；</li>
       <li>gate: hard / soft；result: passed / rejected；</li>
       <li>judge: llm（可选 intent）；tokens / durationMs；</li>
       <li>reason / evidencePaths / questions / answers。</li>
     </ul>
     <div class="callout">spike 用 fake LLM；Intent 可选，只打印请求和响应。</div>
-  `
+`
 };
 
 const modal = document.getElementById("modal");

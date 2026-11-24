@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-11-24T05:49:32Z",
+  "conclusion": "PASS",
+  "criteria": [
+    {
+      "id": "AC-1",
+      "description": "workflow-authoring 明确三个平级 Flow 按 `product → development → test` 顺序执行，并说明“平级”指层级相同、不等于并发。",
+      "status": "PASS",
+      "method": "文档审阅",
+      "evidence": [
+        "第 1 节写明按 product → development → test 顺序执行",
+        "第 1 节新增“平级指层级相同，不等于并发”",
+        "第 9 节示例用向下箭头表示顺序"
+      ]
+    },
+    {
+      "id": "AC-2",
+      "description": "architecture.html 恢复 Flow 间顺序箭头与顺序说明，移除“并行执行”等表述。",
+      "status": "PASS",
+      "method": "页面结构与文本检查",
+      "evidence": [
+        "三个 Flow 卡片之间恢复 2 个顺序箭头",
+        "小环标题改为“顺序执行 · product → development → test”",
+        "大环与 Flow 详情改为按顺序启动/推进；无“并行”残留"
+      ]
+    },
+    {
+      "id": "AC-3",
+      "description": "两个框架文档完全移除旧 `product + delivery` 状态格式的描述、拒绝说明与常见错误条目。",
+      "status": "PASS",
+      "method": "全文检索",
+      "evidence": [
+        "workflow-authoring 与 architecture.html 中无 product + delivery 残留",
+        "无“直接拒绝”或旧格式兼容说明"
+      ]
+    },
+    {
+      "id": "AC-4",
+      "description": "HTML `data-detail` 与 `DETAILS` 键匹配、内嵌脚本语法通过，旧表述零残留。",
+      "status": "PASS",
+      "method": "结构检查与脚本检查",
+      "evidence": [
+        "data-detail 与 DETAILS 键完全匹配，无未使用定义",
+        "内嵌 JavaScript 通过 node --check",
+        "旧表述检索零结果"
+      ]
+    },
+    {
+      "id": "AC-5",
+      "description": "未改代码、物料库与看板，ACW 归档保留历史记录。",
+      "status": "PASS",
+      "method": "Git 状态检查",
+      "evidence": [
+        "改动仅涉及两个框架文档与本任务记录",
+        "历史归档目录保留，未修改"
+      ]
+    }
+  ],
+  "unresolved": [],
+  "acceptance": null
+}

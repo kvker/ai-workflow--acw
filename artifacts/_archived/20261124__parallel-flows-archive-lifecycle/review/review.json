@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-11-24T05:44:59Z",
+  "conclusion": "PASS",
+  "criteria": [
+    {
+      "id": "AC-1",
+      "description": "workflow-authoring 的 Flow/Node 示意改为三个平级 Flow：product、development、test；archive 不出现在 Flow/Node 定义中。",
+      "status": "PASS",
+      "method": "文档审阅",
+      "evidence": [
+        "第 1 节 YAML 定义三个平级 Flow，Flow 之间无隐式顺序",
+        "第 1 节明确 archive 不写入 Flow 或 Node",
+        "第 9 节示例改为三个平级 Flow"
+      ]
+    },
+    {
+      "id": "AC-2",
+      "description": "状态字段更新为按 Flow 的状态、`automationComplete`、`archive.status`（`pending` / `delivered` / `published`），并说明 `archived` / `published` 为派生语义；旧 `product + delivery` 格式明确拒绝。",
+      "status": "PASS",
+      "method": "文档审阅 + 残留检索",
+      "evidence": [
+        "第 4 节状态表包含 flows、automationComplete、archive.status、archived、published",
+        "第 4 节明确旧 product + delivery 格式直接拒绝，不迁移、不推断",
+        "HTML 大环详情同步状态字段与拒绝说明"
+      ]
+    },
+    {
+      "id": "AC-3",
+      "description": "完成说明区分 `automationComplete`、`archived`、`published`；test Flow 完成即自动流程结束，归档泳道由 archive 状态派生。",
+      "status": "PASS",
+      "method": "文档与页面审阅",
+      "evidence": [
+        "第 4 节说明三种完成语义不能互相替代",
+        "第 9 节说明 test/out 通过后 automationComplete = true，不执行 archive 节点",
+        "HTML 大环、automationComplete、archive 生命周期详情均有对应说明"
+      ]
+    },
+    {
+      "id": "AC-4",
+      "description": "architecture.html 同步三个平级 Flow、独立 archive 生命周期、状态字段与完成说明，移除 archive 节点/分支。",
+      "status": "PASS",
+      "method": "页面结构检查",
+      "evidence": [
+        "三个 Flow 卡片替换原节点链，节点间箭头已移除",
+        "archive 分支卡改为独立生命周期条带 pending → delivered → published",
+        "新增 automationComplete 与 archive 生命周期详情；无 archive-branch / 小环残留"
+      ]
+    },
+    {
+      "id": "AC-5",
+      "description": "两个文件结构检查通过，无旧 archive 分支或旧状态格式残留，且未引入执行细节、迁移步骤或文件清单。",
+      "status": "PASS",
+      "method": "结构检查 + 残留检索",
+      "evidence": [
+        "data-detail 与 DETAILS 键完全匹配，无外部资源",
+        "内嵌 JavaScript 通过 node --check",
+        "旧 product + delivery 只出现在拒绝说明中；未新增迁移步骤或文件清单"
+      ]
+    }
+  ],
+  "unresolved": [],
+  "acceptance": null
+}
