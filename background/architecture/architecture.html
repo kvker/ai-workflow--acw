@@ -521,12 +521,10 @@
       <div class="small-loop" data-detail="three-flows" title="双击查看三个平级 Flow">
         <div class="small-head">
           <span class="loop-kicker small">平级 Flow</span>
-          product / development / test
-          <span class="muted">顺序执行 · product → development → test</span>
         </div>
         <div class="nodes">
           <div class="node" data-detail="node-product" title="双击查看 product Flow">
-            <div class="node-title">product <small>原 prd</small></div>
+            <div class="node-title">product <small>产品</small></div>
             <div class="node-art">artifacts/prd.md</div>
             <div class="node-flow">in → do → out</div>
             <div class="node-badges">
@@ -546,7 +544,7 @@
           </div>
           <div class="node-arrow">→</div>
           <div class="node" data-detail="node-test" title="双击查看 test Flow">
-            <div class="node-title">test <small>原 testing</small></div>
+            <div class="node-title">test <small>测试</small></div>
             <div class="node-art">testing-report.md</div>
             <div class="node-flow">in → do → out</div>
             <div class="node-badges">
@@ -579,7 +577,7 @@
       <div class="lifecycle-flow">
         <span>pending</span><i>→</i><span>delivered</span><i>→</i><span>published</span>
       </div>
-      <div class="mini">不参与 in / do / out；归档泳道由 archive 状态派生</div>
+      <div class="mini">归档泳道由 archive 状态派生</div>
     </div>
 
     <div class="loopback" data-detail="next" title="双击查看循环与 sleep">
@@ -651,7 +649,7 @@ const DETAILS = {
       <tr><td><b>archived</b></td><td>archive.status 为 delivered 或 published，任务进入归档泳道</td></tr>
       <tr><td><b>published</b></td><td>archive.status 为 published，发布完成</td></tr>
     </table>
-    <div class="callout">archive 不是节点，不参与 in / do / out；归档泳道由 archive.status 派生。</div>
+    <div class="callout">归档泳道由 archive.status 派生。</div>
 `,
 
   "claim": `
@@ -680,7 +678,6 @@ log("task.claim", { taskId: task.id })</div>
     </ul>
     <h3>rework</h3>
     <p>Flow 内 out 的硬 / 软拦截 rejected 时，回到本 Flow 的 do（或 in），失败计数 +1；未到上限继续，到上限升级为 human_needed。</p>
-    <div class="callout">三个 Flow 平级，但按固定顺序推进；archive 不在 Flow 内。</div>
 `,
 
   "next": `
@@ -783,7 +780,7 @@ log("task.claim", { taskId: task.id })</div>
   "automation-complete": `
     <div class="detail-kicker">Completion</div>
     <h2>automationComplete</h2>
-    <p>三个平级 Flow 全部完成时置为 true；test Flow 完成即自动流程结束，不执行 archive 节点。</p>
+    <p>三个平级 Flow 全部完成时置为 true；test Flow 完成即自动流程结束。</p>
     <div class="flow"><span>product 完成</span><i>+</i><span>development 完成</span><i>+</i><span>test 完成</span><i>→</i><span>automationComplete</span></div>
     <h3>三种完成语义</h3>
     <table class="detail-table">
@@ -798,7 +795,7 @@ log("task.claim", { taskId: task.id })</div>
   "archive-lifecycle": `
     <div class="detail-kicker">Lifecycle · archive</div>
     <h2>archive 生命周期</h2>
-    <p>archive 不是节点，也不是测试后的分支；它是独立生命周期标签，不参与 in / do / out。</p>
+    <p>archive 是独立生命周期标签。</p>
     <div class="flow"><span>pending</span><i>→</i><span>delivered</span><i>→</i><span>published</span></div>
     <h3>状态与完成语义</h3>
     <table class="detail-table">

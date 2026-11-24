@@ -18,7 +18,7 @@
 
 ```yaml
 flows:
-  - id: product            # 原 prd
+  - id: product
     nodes:
       - id: product
         kind: work
@@ -32,7 +32,7 @@ flows:
         in: dev-in
         do: dev-do
         out: dev-out
-  - id: test               # 原 testing
+  - id: test
     nodes:
       - id: test
         kind: work
@@ -41,17 +41,15 @@ flows:
         out: test-out
 ```
 
-`archive` 不写入 Flow 或 Node；它是独立生命周期标签，见第 4 节。
+`archive` 是独立生命周期标签，见第 4 节。
 
 示例中每个 Flow 包含一个执行节点，Flow ID 与节点 ID 同名；多节点 Flow 仍按节点顺序执行。
 
-“平级”指层级相同，不等于并发；三个 Flow 之间按显式顺序推进。
-
 要求：
 
-- Flow ID 稳定、短、小写连字符；三个平级 Flow 按显式顺序执行（`product → development → test`），顺序不藏在 Skill 里。
+- Flow ID 稳定、短、小写连字符；三个平级 Flow 按显式顺序执行（`product → development → test`）。
 - 节点 ID 稳定；Flow 内部节点顺序决定 `in / do / out` 推进。
-- `manual` 节点不配置 Skill，由人工动作完成；archive 不是 manual 节点。
+- `manual` 节点不配置 Skill，由人工动作完成。
 - 工作流定义只描述结构，不写业务规则；业务规则放在门禁或调用方。
 
 ## 2. 定义 Skill
@@ -135,7 +133,7 @@ description: 根据原始需求生成正式需求文档。
 |------|------|
 | `flows` | 三个平级 Flow 的执行状态；每个 Flow 维护 `currentNodeId`、`currentAction`、`failedCount`、`reworkCounts`、`blockedReason` |
 | `automationComplete` | 三个 Flow 全部完成时为 `true`；test Flow 完成即自动置位，自动流程结束 |
-| `archive.status` | 独立生命周期：`pending` → `delivered` → `published`；不参与 `in / do / out` |
+| `archive.status` | 独立生命周期：`pending` → `delivered` → `published` |
 | `archived` | 派生语义：`archive.status` 为 `delivered` 或 `published` |
 | `published` | 派生语义：`archive.status` 为 `published` |
 
@@ -143,7 +141,7 @@ description: 根据原始需求生成正式需求文档。
 
 - 状态是唯一执行事实源；`snapshot.json` 一类文件只做投影，不做权威。
 - `automationComplete`、`archived`、`published` 是三种不同完成语义，不能互相替代。
-- 归档泳道由 `archive.status` 派生，不建 archive 节点，也不执行 archive 的 `in / do / out`。
+- 归档泳道由 `archive.status` 派生。
 - 技术失败与业务返工按 Flow 分开计数；任意成功步骤后清零技术失败。
 - 阻断不等于失败；阻断要能人工恢复。
 - 状态写入必须幂等或可重放；不要依赖内存中的临时状态。
@@ -224,22 +222,20 @@ description: 根据原始需求生成正式需求文档。
 ## 9. 示例：三个平级 Flow + archive 生命周期
 
 ```text
-Flow product（原 prd）      product/in -> product/do -> product/out
+Flow product                 product/in -> product/do -> product/out
   ↓
 Flow development             development/in -> development/do -> development/out
   ↓
-Flow test（原 testing）      test/in -> test/do -> test/out
+Flow test                    test/in -> test/do -> test/out
   ↓
 automationComplete
 archive 生命周期（独立标签）  pending -> delivered -> published
 ```
 
-三个 Flow 平级，但按 `product → development → test` 顺序推进。
-
 - product Flow 读取 `background/raw/`，写 `artifacts/prd.md`。
 - development Flow 读取上游输入，在 `repos/` 实现，写 `artifacts/development-handoff.json`。
 - test Flow 读取实现和 PRD，运行检查，写 `artifacts/testing-handoff.json`。
-- test/out 通过后自动流程结束，`automationComplete = true`；不执行 archive 节点。
+- test/out 通过后自动流程结束，`automationComplete = true`。
 - archive 是独立生命周期：`pending` 未交付，`delivered` 已归档，`published` 已发布。
 - 归档泳道由 `archive.status` 派生；`archived` 与 `published` 不等于 `automationComplete`。
 
@@ -254,6 +250,5 @@ archive 生命周期（独立标签）  pending -> delivered -> published
 | 状态存在内存或 `snapshot.json` | 重启丢状态、外部投影被当权威 | 持久化 `workflow_state` |
 | 原始需求写进 `artifacts/` | 需求源被阶段产物污染 | 只放 `background/raw/` |
 | 每个节点自己定义文件路径 | 结构漂移 | 统一在工作区 `artifacts/AGENTS.md` 白名单 |
-| 把 archive 当节点或分支 | 自动流程无法结束、状态重复 | archive 只做生命周期标签，不进入 in / do / out |
 | 核心直接调用内部系统 | 无法开源、无法本地运行 | 端口 + 适配器 |
 | 物料全量注入 | 工作区膨胀、上下文污染 | 按工作流和节点按需注入 |
