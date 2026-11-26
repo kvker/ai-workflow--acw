@@ -38,7 +38,7 @@ Artifact ID 使用 UTC 日期：`YYYYMMDD__task-name`。`task-name` 只含小写
 
 `requirements/requirements.md` 的完成标准章节标题必须精确为 `## 完成标准`，每项使用稳定 ID `- [ ] AC-N: ...`；Review 的 `criteria[].description` 必须逐字复制对应完成标准原文。
 
-其他阶段文档可以按任务需要命名；“文件名不固定”不适用于上述机器契约。实际交付物写入 `projects/` 或用户指定位置，Artifact 只保存任务上下文、证据和引用。计划、方案、TODO、排期、进度和任务状态属于任务上下文，写入 Artifact 或 `background/`、`conventions/`，不得写入 `projects/` 工作单元，归属边界见 [scope](scope.md)。
+其他阶段文档可以按任务需要命名；“文件名不固定”不适用于上述机器契约。实际交付物写入 `projects/` 或用户指定位置，Artifact 只保存任务上下文、证据和引用。计划、方案、TODO、排期、进度、决策、评审记录和任务状态属于任务上下文，写入 Artifact；L0/L1 无 Artifact 时只保留在当轮回复中；工作区级、跨工作单元的稳定事实写入 `knowledge/`，跨工作单元规范写入 `conventions/`。这些内容不得写入 `projects/` 工作单元；随交付物演进的 README、API 和架构文档仍按 [scope](scope.md) 留在 `projects/`。
 
 `artifact.json` 最低结构：
 

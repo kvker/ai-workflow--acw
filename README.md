@@ -40,7 +40,7 @@
 ai-workflow--acw/
 ├── AGENTS.md              # AI 协作入口：工作单元、职责边界、Skill 路由
 ├── README.md              # 人类入口：定位、架构、快速开始
-├── background/            # 稳定背景：框架定位、工作单元事实
+├── knowledge/             # 稳定知识：框架定位、工作单元事实
 ├── conventions/           # 工作流契约、流程等级、文档规范、职责边界
 ├── artifacts/             # 任务上下文、检查证据和归档记录
 │   ├── index.json         # 活跃任务唯一索引
@@ -95,14 +95,15 @@ raw → requirements → design → spec → execution → review → archive
 | `$an-task` | 按风险选择 L0-L3 并推进到产出、Review 和归档 |
 | `$an-task-split` | 拆分过大任务为可独立推进的子任务 |
 | `$an-recipes` | 探测并记录可用命令和检查动作 |
-| `$an-refresh` | 根据工作区现状刷新背景与结构说明 |
+| `$an-refresh` | 根据工作区现状校准知识、结构与风格说明 |
 | `$an-review` | 按完成标准检查任务并给出结论 |
 | `$an-archive` | 在满足门禁后归档已完成或已取消任务 |
 
 ## 核心原则
 
 1. AI 是目标协作者：上下文结构优先服务 AI 理解和执行。
-2. 事实驱动：背景只来自实际材料和用户明确输入。
+2. 事实驱动：知识只来自实际材料、用户明确输入、当前任务的实际执行观察，或经 `an-refresh` 扫描确认 `acceptable: true` 且 `diagnostics` 无索引错误的已归档 Artifact（二手线索）。
 3. 规范驱动执行：L2/L3 先明确可执行规范；L0/L1 至少明确目标和检查方式。
 4. 简单优先：只保留当前任务需要的阶段和记录。
 5. 核心与业务分离：框架分支只保留通用机制，业务实现留在业务分支或使用方自己的物料库。
+6. 事实与规范分层：`knowledge/` 存可刷新的工作区事实，`conventions/` 存需显式变更的协作规范。

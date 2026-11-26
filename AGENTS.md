@@ -1,6 +1,6 @@
 # AI Workflow Meta-Framework
 
-本工作区是一个 AI Context Workspace（ACW），承载 **AI 工作流元框架** 的稳定背景、约定、任务过程与归档记录。元框架同时支持两种工作流形态：
+本工作区是一个 AI Context Workspace（ACW），承载 **AI 工作流元框架** 的稳定知识、约定、任务过程与归档记录。元框架同时支持两种工作流形态：
 
 - **人工辅助（manual）**：人主导，AI 提供分析、建议、检查和执行辅助。
 - **AI 自动化（ai-loop）**：服务端按节点推进，带门禁、交接物、审查、重试与阻断。
@@ -19,13 +19,13 @@
 | 工作流服务 | `projects/flow-service/` | 工作流编排参考实现：节点、门禁、交接物、Skill Runner、重试与阻断 | `projects/flow-service/AGENTS.md` |
 | Web 端 | `projects/web/` | 通用工作流看板：任务、状态、节点与 handoff | `projects/web/AGENTS.md` |
 
-工作单元的扫描结果和刷新事实记录在 [background/workspaces.md](background/workspaces.md)；根 `AGENTS.md` 不复制动态项目表。进入工作单元前先读该目录的 `AGENTS.md`。
+工作单元的扫描结果和刷新事实记录在 [knowledge/workspaces.md](knowledge/workspaces.md)；根 `AGENTS.md` 不复制动态项目表。进入工作单元前先读该目录的 `AGENTS.md`。
 
 ## 目录职责
 
 | 目录 | 用途 | AI 行为 |
 |------|------|---------|
-| [background](background/) | 稳定且可刷新的背景知识：框架定位、工作单元事实、主要材料 | 任务默认只读，仅由 `$an-refresh` 或用户明确要求更新 |
+| [knowledge](knowledge/) | 工作区稳定事实与可复用知识：框架定位、工作单元事实、主要材料 | 需要时按需读取；AI 可持续维护，发现稳定事实即可增量写入，不设只读门禁 |
 | [conventions](conventions/) | 工作流契约、流程等级、文档规范、职责边界与对话长期规则 | 开始任务前按需读取；对话过程中按 `rules` 判断是否沉淀 |
 | [artifacts](artifacts/) | 任务上下文：计划、待办、决策、进度、检查证据与任务状态 | 按任务需要读写；实际交付物只保存引用 |
 | [projects](projects/) | 交付物本体根目录，每个子目录为一个独立工作单元 | 只写交付物本体及强相关变更 |
@@ -34,7 +34,7 @@
 
 ACW 是上下文主体，`projects/` 只承载具体交付物，两者不是平级工作区。
 
-- 计划、方案、TODO、排期、进度、评审记录和任务状态属于 ACW：任务级写入 `artifacts/`，长期稳定的写入 `background/` 或 `conventions/`。
+- 计划、方案、TODO、排期、进度、评审记录、决策和任务状态属于 ACW：任务级写入 `artifacts/`，长期路线图与跨任务计划按 `artifacts/` 既有契约管理；工作区级、跨工作单元的稳定事实写入 `knowledge/`；跨工作单元规范写入 `conventions/`。
 - `projects/{unit}` 只写交付物本体及强相关变更（角色、技能、规则文档、README 等随交付物演进的说明）；Git 仓库不改变归属。
 - 不得在 `projects/` 子目录新建 TODO、plan、roadmap 一类宏观计划文件。
 
@@ -47,7 +47,8 @@ ACW 是上下文主体，`projects/` 只承载具体交付物，两者不是平�
 ## AI 行为约束
 
 - 禁止自行脑补未提及的需求、功能或业务逻辑。
-- 所有背景知识必须来自实际材料或用户明确输入。
+- 所有知识必须来自实际材料、用户明确输入、当前任务的实际执行观察，或经 `an-refresh` 扫描确认 `acceptable: true` 且 `diagnostics` 无索引错误的已归档 Artifact（二手线索）。
+- `knowledge/` 由 AI 持续维护；写入须标注来源、区分已确认与待确认；任务过程不写入 `knowledge/`，有 Artifact 时写入 `artifacts/`，L0/L1 无 Artifact 时只保留在当轮回复中；用户明确限定只读或范围时遵守该范围。
 - 从工作区材料反推的信息要标注来源；无法确认的信息标记为“待确认”。
 - 不主动读取或输出 `.env`、`secrets/`、credentials、密钥、token 等敏感文件；除非用户明确授权且任务必要。
 - 当任务需要访问某个目录时，先检查该目录及其相关父级路径中的 AGENTS.md（如存在），再读取或修改其中的文件。不要为此主动遍历无关目录。
@@ -82,7 +83,7 @@ ACW 是上下文主体，`projects/` 只承载具体交付物，两者不是平�
 | `$an-task` | 按风险选择 L0-L3 并推进到实际产出、结构化 Review 和归档 |
 | `$an-task-split` | 将过大的任务拆分为可独立推进的子任务 |
 | `$an-recipes` | 探测并记录工作区可用的命令和检查动作，写入 `.agents/recipes.json` |
-| `$an-refresh` | 根据工作区现状刷新 `background/` 和结构、风格约定 |
+| `$an-refresh` | 根据工作区现状校准 `knowledge/` 和结构、风格约定 |
 | `$an-review` | 按完成标准检查任务并给出 PASS / REVIEW / BLOCKED 结论 |
 | `$an-archive` | 在满足门禁后事务化归档已完成、已接受复核或已取消任务 |
 

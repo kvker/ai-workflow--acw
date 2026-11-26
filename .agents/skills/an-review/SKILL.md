@@ -38,7 +38,6 @@ node .agents/skills/an-review/scripts/review-task.mjs artifacts/{artifact-id}
 
 - 设置当前 UTC `reviewedAt`。
 - 每项 criteria 包含 `id`、`description`、`status`、`method` 和非空 `evidence`。
-- requirements 的完成标准章节标题必须精确为 `## 完成标准`；`description` 必须逐字复制对应 `AC-*` 原文，否则 gate 会判定不一致。
 - 没有未解决事项时使用空数组，不写“无”或占位文本。
 - 非 REVIEW 结论将 `acceptance` 显式设为 `null`。
 

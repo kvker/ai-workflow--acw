@@ -11,7 +11,7 @@ ai-workflow--acw/
 ├── package.json           # 根 workspace 入口
 ├── pnpm-workspace.yaml    # 服务层 workspace 配置
 ├── .env.example           # 中性环境变量示例
-├── background/            # 稳定背景：定位、工作单元事实
+├── knowledge/             # 稳定知识：定位、工作单元事实
 ├── conventions/           # 工作流契约、流程等级、文档规范、职责边界、长期规则
 ├── artifacts/             # 任务上下文与归档
 │   ├── index.json         # 活跃 Artifact 唯一索引
@@ -35,7 +35,7 @@ ai-workflow--acw/
 | 工作流服务 | `projects/flow-service/` | TypeScript 工作流服务 | 提供节点、门禁、交接物、Skill Runner、重试与阻断；业务适配由使用方分支或物料库提供 |
 | Web 端 | `projects/web/` | React + Vite 前端 | 提供通用工作流看板：任务、状态、节点与 handoff |
 
-工作单元的详细事实见 [workspaces](../background/workspaces.md)，各自的行为约束见其根 `AGENTS.md`。
+工作单元的详细事实见 [workspaces](../knowledge/workspaces.md)，各自的行为约束见其根 `AGENTS.md`。
 
 ### `projects/material/`
 
@@ -93,7 +93,7 @@ ai-workflow--acw/
 ## 归属规则
 
 - `projects/` 只承载交付物本体及其强相关变更；计划、TODO、进度、评审记录和任务状态留在 ACW。
-- 任务级过程写入 `artifacts/{artifact}/`，长期稳定的事实写入 `background/` 或 `conventions/`。
+- 任务级过程写入 `artifacts/{artifact}/`，工作区级、跨工作单元的稳定事实写入 `knowledge/`，协作规范写入 `conventions/`。
 - 新建交付物时在 `projects/` 下创建独立子目录，并补充其根 `AGENTS.md`。
 
 ## 敏感与忽略内容
