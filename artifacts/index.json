@@ -1,11 +1,4 @@
 {
   "schemaVersion": 1,
-  "active": [
-    {
-      "id": "20261203__publish-meta-framework",
-      "path": "artifacts/20261203__publish-meta-framework",
-      "status": "completed",
-      "updatedAt": "2026-12-03T12:32:00Z"
-    }
-  ]
+  "active": []
 }
