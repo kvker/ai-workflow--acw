@@ -11,14 +11,9 @@ ACW 负责目标、计划、约定和任务状态；`projects/` 下的五个工�
 
 ## 当前阶段
 
-本仓库已完成从真实业务实例到元框架的收敛：
+本仓库已完成从真实业务实例到元框架的收敛，`main` 是唯一开发分支。
 
-| 分支 | 用途 |
-|------|------|
-| `main` | 通用框架（已合入清理结果） |
-| `framework/meta` | 清理过程历史（本地，未推送） |
-
-清理顺序：安全与根层 → 工作区模板 → 物料库 → AI Service → Flow Service → Web → 全仓验证。历史任务记录不属于框架交付物，当前不保留归档。
+清理顺序：安全与根层 → 工作区模板 → 物料库 → AI Service → Flow Service → Web → 全仓验证。业务历史任务记录不属于框架交付物，`artifacts/_archived/` 仅保留框架自身的任务上下文。
 
 ## 已知目标
 
@@ -54,12 +49,12 @@ ACW 负责目标、计划、约定和任务状态；`projects/` 下的五个工�
 - `ai-service`、`flow-service`、`web` 由根 pnpm workspace 统一管理；`flow-service` 通过 `SkillRunner` 接口与 AI Service 解耦。
 - 自动工作流按节点推进，节点交接物为 `artifacts/{node_id}-handoff.json` 与 `.md`；人工节点不调用 Skill。
 - 工作区根的 `snapshot.json` 是外部观察投影，不是业务权威状态。
+- 本仓库自 2026-11-19 的初始提交起为清理后的独立历史；全历史扫描未发现 token、密钥或凭据。
 
 ## 待确认
 
 | 事项 | 说明 |
 |------|------|
-| 已泄露 token 的轮换 | 仓库侧已删除含 token 的文件；Git 历史仍存在，需用户轮换 |
 | `projects/material/.tmp/new-lib/` 的用途 | 未跟踪的人工辅助知识库草案，是否采纳为 `manual/` 结构需用户确认 |
 | Web 通用化时点 | 等 `flow-service` 通用 API 稳定后再启动 |
 | 包作用域是否改名 | `@ai-efficiency/*` 暂保留，框架稳定后再评估 |

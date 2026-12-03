@@ -5,9 +5,9 @@ const { assertGitIdentityConfig, GIT_IDENTITY_KEYS } = require('../src/config/gi
 function completeEnv(): NodeJS.ProcessEnv {
   return {
     GIT_AUTHOR_NAME: 'test-user',
-    GIT_AUTHOR_EMAIL: 'zweizhao@foxmail.com',
+    GIT_AUTHOR_EMAIL: 'dev@example.test',
     GIT_COMMITTER_NAME: 'test-user',
-    GIT_COMMITTER_EMAIL: 'zweizhao@foxmail.com',
+    GIT_COMMITTER_EMAIL: 'dev@example.test',
   };
 }
 

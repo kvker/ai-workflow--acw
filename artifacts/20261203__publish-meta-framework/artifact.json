@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "20261203__publish-meta-framework",
+  "flowLevel": "L2",
+  "status": "in_progress",
+  "outcome": null,
+  "createdAt": "2026-12-03T12:25:00Z",
+  "updatedAt": "2026-12-03T12:25:00Z",
+  "parentArtifactId": null,
+  "deliverables": [
+    { "kind": "deliverable", "path": "README.md", "description": "更新为当前分支状态的公开仓库入口说明" },
+    { "kind": "deliverable", "path": "projects/ai-service/test/git-identity-config.test.ts", "description": "移除测试中的个人邮箱" },
+    { "kind": "deliverable", "path": "projects/ai-service/test/service-listening-urls.test.ts", "description": "将真实内网地址替换为中性私有网段示例" }
+  ]
+}
