@@ -37,4 +37,4 @@
 - [ ] AC-4: 全部 Git 历史与工作树扫描未发现凭据、私钥、API key 或 token；敏感文件名扫描无命中。
 - [ ] AC-5: 仓库可见性为 public，默认分支为 `main`，未认证访问可读取仓库页面。
 - [ ] AC-6: 变更后 `@ai-efficiency/service` 的 typecheck 与相关测试通过。
-- [ ] AC-7: 变更已提交并推送到 `main`，工作树干净。
+- [ ] AC-7: 变更已提交并推送到 `main`，本地 HEAD 与 `origin/main` 一致。
