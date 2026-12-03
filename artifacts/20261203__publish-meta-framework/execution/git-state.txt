@@ -1,0 +1,8 @@
+# Git 状态
+head=3abb0f5e2aa2f29c469d48ba6b7fe8aadd72a939
+origin_main=3abb0f5e2aa2f29c469d48ba6b7fe8aadd72a939
+status:
+?? artifacts/20261203__publish-meta-framework/execution/checks.txt
+?? artifacts/20261203__publish-meta-framework/execution/git-state.txt
+?? artifacts/20261203__publish-meta-framework/execution/public-access.txt
+?? artifacts/20261203__publish-meta-framework/execution/repo-settings.json

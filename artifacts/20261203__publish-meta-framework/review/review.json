@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-12-03T12:31:00Z",
+  "conclusion": "PASS",
+  "criteria": [
+    {
+      "id": "AC-1",
+      "description": "测试文件中的个人邮箱与真实内网地址已替换为中性示例，相关测试通过。",
+      "status": "PASS",
+      "method": "检查两个测试文件的实际内容，并运行受影响测试。",
+      "evidence": [
+        "projects/ai-service/test/git-identity-config.test.ts 使用 dev@example.test",
+        "projects/ai-service/test/service-listening-urls.test.ts 使用 10.20.30.40 与 192.168.10.20",
+        "artifacts/20261203__publish-meta-framework/execution/checks.txt：targeted tests 5 pass，0 fail"
+      ]
+    },
+    {
+      "id": "AC-2",
+      "description": "`README.md`、`AGENTS.md`、`knowledge/overview.md` 中 `framework/meta` 与 token 历史说明已按当前仓库事实修正。",
+      "status": "PASS",
+      "method": "在三个文件范围内搜索 framework/meta，并检查 knowledge/overview.md 的待确认表。",
+      "evidence": [
+        "artifacts/20261203__publish-meta-framework/execution/checks.txt：framework/meta 残留检查为 none",
+        "knowledge/overview.md 已移除旧工作区 token 行，并记录全历史扫描结论"
+      ]
+    },
+    {
+      "id": "AC-3",
+      "description": "GitHub 仓库 description 与 topics 已补齐，内容与仓库定位一致。",
+      "status": "PASS",
+      "method": "通过 GitHub CLI 读取仓库设置并核对描述与 topic 列表。",
+      "evidence": [
+        "artifacts/20261203__publish-meta-framework/execution/repo-settings.json",
+        "description 为“AI 工作流元框架：以 ACW 上下文结构支撑人工辅助与 AI 自动化两种工作流形态”",
+        "topics 包含 ai-workflow、ai-agent、ai-context-workspace、context-engineering、workflow-engine、typescript、nodejs、react、llm"
+      ]
+    },
+    {
+      "id": "AC-4",
+      "description": "全部 Git 历史与工作树扫描未发现凭据、私钥、API key 或 token；敏感文件名扫描无命中。",
+      "status": "PASS",
+      "method": "遍历全部可达 Git 对象，匹配凭据、私钥、API key、token、JWT、敏感文件名等模式。",
+      "evidence": [
+        "artifacts/20261203__publish-meta-framework/execution/history-scan.txt：scanned_blobs=645，unique_objects=1068，findings=none",
+        "扫描覆盖 main 全部提交，包括公开前的历史对象"
+      ]
+    },
+    {
+      "id": "AC-5",
+      "description": "仓库可见性为 public，默认分支为 `main`，未认证访问可读取仓库页面。",
+      "status": "PASS",
+      "method": "读取 GitHub 仓库设置，并用未认证 HTTP 请求验证仓库页面、API 与 raw 文件。",
+      "evidence": [
+        "artifacts/20261203__publish-meta-framework/execution/repo-settings.json：visibility=PUBLIC，defaultBranchRef=main",
+        "artifacts/20261203__publish-meta-framework/execution/public-access.txt：repo_page_http=200，api_http=200，README 可读取"
+      ]
+    },
+    {
+      "id": "AC-6",
+      "description": "变更后 `@ai-efficiency/service` 的 typecheck 与相关测试通过。",
+      "status": "PASS",
+      "method": "在 projects/ai-service 运行 typecheck，并用 tsx 运行两个受影响的测试文件。",
+      "evidence": [
+        "artifacts/20261203__publish-meta-framework/execution/checks.txt：typecheck exit=0",
+        "artifacts/20261203__publish-meta-framework/execution/checks.txt：tests 5 pass，0 fail"
+      ]
+    },
+    {
+      "id": "AC-7",
+      "description": "变更已提交并推送到 `main`，本地 HEAD 与 `origin/main` 一致。",
+      "status": "PASS",
+      "method": "比较本地 HEAD 与 origin/main 的提交 SHA。",
+      "evidence": [
+        "artifacts/20261203__publish-meta-framework/execution/git-state.txt：head=3abb0f5e2aa2f29c469d48ba6b7fe8aadd72a939，origin_main=3abb0f5e2aa2f29c469d48ba6b7fe8aadd72a939"
+      ]
+    }
+  ],
+  "unresolved": [],
+  "acceptance": null
+}

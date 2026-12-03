@@ -1,0 +1,30 @@
+# 检查记录
+
+## typecheck
+$ tsc -p tsconfig.json --noEmit
+exit=0
+
+## targeted tests
+✔ Git 提交署名四项齐全时校验通过 (0.370167ms)
+✔ Git 提交署名缺失时按缺失项报错 (0.232083ms)
+✔ 通配监听同时展示 localhost 和稳定去重的局域网 IPv4 地址 (0.713417ms)
+✔ 仅监听回环地址时不输出不可访问的局域网地址 (0.065875ms)
+✔ 显式监听单个网络地址时只输出该地址 (0.066208ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 78.199042
+exit=0
+
+## framework/meta 残留（README、AGENTS、knowledge）
+none
+
+## 个人邮箱残留
+none
+
+## 原内网地址残留
+none

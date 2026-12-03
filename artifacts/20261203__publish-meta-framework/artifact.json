@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "20261203__publish-meta-framework",
   "flowLevel": "L2",
-  "status": "in_progress",
+  "status": "completed",
   "outcome": null,
   "createdAt": "2026-12-03T12:25:00Z",
-  "updatedAt": "2026-12-03T12:30:00Z",
+  "updatedAt": "2026-12-03T12:32:00Z",
   "parentArtifactId": null,
   "deliverables": [
     {
