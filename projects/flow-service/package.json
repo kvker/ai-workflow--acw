@@ -1,5 +1,6 @@
 {
   "name": "@ai-efficiency/flow-service",
+  "license": "SEE LICENSE IN LICENSE",
   "version": "0.1.0",
   "private": true,
   "description": "AI 工作流参考实现：通用节点引擎 + 示例工作流",

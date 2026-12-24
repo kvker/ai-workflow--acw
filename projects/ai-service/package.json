@@ -1,5 +1,6 @@
 {
   "name": "@ai-efficiency/service",
+  "license": "SEE LICENSE IN LICENSE",
   "version": "0.2.0",
   "packageManager": "pnpm@11.1.3",
   "description": "AI Efficiency 开源 Service 运行时与 Business Plugin SDK",
